@@ -200,18 +200,24 @@
       color: var(--text-body) !important;
     }
 
-    /* ===== 1. MICRO ANIMATION: BUTTON MENGECEK SAAT DIKLIK & HOVER LIFT ===== */
+    /* ===== 1. MICRO INTERACTION: STABIL, PRESISI & AKSESIBEL (UI-UX-PRO-MAX) ===== */
     button, a, [role="button"], input[type="submit"], .touch-feedback {
-      transition: transform 0.16s cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 0.2s ease, background 0.2s ease, filter 0.2s ease !important;
+      transition: color 0.16s ease, background-color 0.16s ease, border-color 0.16s ease, box-shadow 0.2s ease, opacity 0.16s ease, transform 0.16s cubic-bezier(0.22, 1, 0.36, 1);
       -webkit-tap-highlight-color: transparent;
-      user-select: none;
+      cursor: pointer;
     }
-    button:active, a:active, [role="button"]:active, input[type="submit"]:active, .touch-feedback:active {
-      transform: scale(0.95) !important;
-      filter: brightness(0.95);
+    button:disabled, input[type="submit"]:disabled {
+      cursor: not-allowed;
+      opacity: 0.6;
     }
-    button:hover:not(:disabled), a:hover:not(:disabled), .touch-feedback:hover {
-      transform: translateY(-2px);
+    button:active:not(:disabled):not(.no-press-scale),
+    input[type="submit"]:active:not(:disabled),
+    .touch-feedback:active {
+      transform: scale(0.98);
+    }
+    button:focus-visible, a:focus-visible, [role="button"]:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-visible {
+      outline: 2px solid #4F46E5;
+      outline-offset: 2px;
     }
 
     /* ===== BUTTON LIVING VIBRANT GRADIENT ===== */
@@ -220,10 +226,10 @@
       color: #FFFFFF !important;
       font-weight: 800 !important;
       border-radius: 9999px !important;
-      box-shadow: 0 10px 24px -4px rgba(79, 70, 229, 0.45), 0 2px 6px rgba(79, 70, 229, 0.2) !important;
+      box-shadow: 0 8px 20px -4px rgba(79, 70, 229, 0.42), 0 2px 6px rgba(79, 70, 229, 0.18) !important;
       position: relative;
       overflow: hidden;
-      border: 1px solid rgba(255, 255, 255, 0.3) !important;
+      border: 1px solid rgba(255, 255, 255, 0.28) !important;
     }
     .pill-btn-primary::after {
       content: '';
@@ -232,17 +238,18 @@
       left: -50%;
       width: 200%;
       height: 200%;
-      background: linear-gradient(60deg, transparent 30%, rgba(255, 255, 255, 0.4) 50%, transparent 70%);
+      background: linear-gradient(60deg, transparent 30%, rgba(255, 255, 255, 0.35) 50%, transparent 70%);
       transform: rotate(25deg) translateY(-100%);
-      transition: transform 0.65s cubic-bezier(0.16, 1, 0.3, 1);
+      transition: transform 0.6s cubic-bezier(0.16, 1, 0.3, 1);
       pointer-events: none;
     }
-    .pill-btn-primary:hover::after {
+    .pill-btn-primary:hover:not(:disabled)::after {
       transform: rotate(25deg) translateY(100%);
     }
-    .pill-btn-primary:hover {
-      filter: brightness(1.08);
-      box-shadow: 0 14px 30px -4px rgba(79, 70, 229, 0.58) !important;
+    .pill-btn-primary:hover:not(:disabled) {
+      filter: brightness(1.06);
+      transform: translateY(-1px);
+      box-shadow: 0 12px 26px -4px rgba(79, 70, 229, 0.52) !important;
     }
 
     .pill-btn-dark {
@@ -250,37 +257,40 @@
       color: #FFFFFF !important;
       border: 1px solid #334155 !important;
       border-radius: 9999px !important;
-      box-shadow: 0 6px 18px -2px rgba(15, 23, 42, 0.25) !important;
+      box-shadow: 0 6px 16px -3px rgba(15, 23, 42, 0.26) !important;
     }
-    .pill-btn-dark:hover {
+    .pill-btn-dark:hover:not(:disabled) {
       background: #1E293B !important;
-      box-shadow: 0 10px 24px -3px rgba(15, 23, 42, 0.35) !important;
+      transform: translateY(-1px);
+      box-shadow: 0 10px 22px -4px rgba(15, 23, 42, 0.34) !important;
     }
 
-    /* ===== KARTU BESPOKE MODERN: BORDER RADIUS MELENGKUNG HALUS & "CUT / LIFT SAAT DI HOVER" ===== */
+    /* ===== KARTU BESPOKE BENTO MODERN: STABIL TANPA LAYOUT JITTER ===== */
     .neo-card {
-      background: rgba(255, 255, 255, 0.94) !important;
+      background: rgba(255, 255, 255, 0.96) !important;
       backdrop-filter: blur(14px) !important;
-      border: 1px solid rgba(218, 226, 237, 0.85) !important;
-      box-shadow: 0 1px 2px rgba(15, 23, 42, 0.03), 0 8px 24px -4px rgba(15, 23, 42, 0.04) !important;
+      border: 1px solid rgba(203, 213, 225, 0.78) !important;
+      box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04), 0 8px 24px -6px rgba(15, 23, 42, 0.05) !important;
       color: var(--text-body) !important;
-      border-radius: 1.5rem !important; /* 24px lengkungan halus */
-      transition: all 0.28s cubic-bezier(0.16, 1, 0.3, 1) !important;
+      border-radius: 1.5rem !important;
+      transition: border-color 0.2s ease, box-shadow 0.22s ease, transform 0.2s cubic-bezier(0.22, 1, 0.36, 1) !important;
     }
     .neo-card:hover {
-      transform: translateY(-5px) scale(1.008) !important;
+      border-color: rgba(148, 163, 184, 0.75) !important;
+      box-shadow: 0 2px 4px rgba(15, 23, 42, 0.04), 0 14px 30px -10px rgba(15, 23, 42, 0.09) !important;
+    }
+    .neo-card.cursor-pointer:hover {
+      transform: translateY(-2px);
       border-color: rgba(99, 102, 241, 0.45) !important;
-      box-shadow: 0 1px 0 rgba(255, 255, 255, 1) inset, 
-                  0 22px 42px -10px rgba(79, 70, 229, 0.15), 
-                  0 8px 18px -4px rgba(15, 23, 42, 0.05) !important;
+      box-shadow: 0 14px 30px -8px rgba(79, 70, 229, 0.14), 0 4px 12px -2px rgba(15, 23, 42, 0.06) !important;
     }
 
     .neo-card-dark {
       background: var(--grad-hero) !important;
-      border: 1px solid rgba(255, 255, 255, 0.25) !important;
-      box-shadow: 0 24px 50px -12px rgba(67, 56, 202, 0.45) !important;
+      border: 1px solid rgba(255, 255, 255, 0.22) !important;
+      box-shadow: 0 20px 44px -12px rgba(67, 56, 202, 0.42) !important;
       color: #FFFFFF !important;
-      border-radius: 2rem !important;
+      border-radius: 1.75rem !important;
     }
 
     /* ===== ACTIVE MENU ITEM PILL - LIVING VIBRANT INDIGO ===== */
@@ -288,19 +298,20 @@
       background: linear-gradient(135deg, #4338CA 0%, #6366F1 100%) !important;
       color: #FFFFFF !important;
       font-weight: 800 !important;
-      border-radius: 1.1rem !important;
+      border-radius: 0.95rem !important;
       border-left: none !important;
-      box-shadow: 0 10px 24px -4px rgba(79, 70, 229, 0.45) !important;
-      transform: translateX(4px) scale(1.01) !important;
+      box-shadow: 0 8px 20px -4px rgba(79, 70, 229, 0.42) !important;
     }
     .sidebar-active i, .sidebar-active span {
       color: #FFFFFF !important;
       font-weight: 800 !important;
     }
+    #sidebarMenuItems button {
+      border-radius: 0.95rem;
+    }
     #sidebarMenuItems button:not(.sidebar-active):hover {
       background-color: #EEF2F9 !important;
       color: #4338CA !important;
-      transform: translateX(3px) !important;
     }
     #sidebarMenuItems button:not(.sidebar-active):hover i {
       color: #4338CA !important;
@@ -328,9 +339,9 @@
         box-shadow: 0 0 0 0 rgba(16, 185, 129, 0.85);
       }
       50% {
-        transform: scale(1.25);
+        transform: scale(1.2);
         opacity: 0.9;
-        box-shadow: 0 0 0 8px rgba(16, 185, 129, 0);
+        box-shadow: 0 0 0 6px rgba(16, 185, 129, 0);
       }
     }
     .pulse-live-dot {
@@ -339,36 +350,67 @@
 
     /* ===== VIEW CROSSFADE ENTRANCE ===== */
     @keyframes viewEntrance {
-      0% { opacity: 0; transform: translateY(12px) scale(0.995); }
-      100% { opacity: 1; transform: translateY(0) scale(1); }
+      0% { opacity: 0; transform: translateY(8px); }
+      100% { opacity: 1; transform: translateY(0); }
     }
     #absenBossRoot main > section:not(.hidden) {
-      animation: viewEntrance 0.3s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+      animation: viewEntrance 0.24s cubic-bezier(0.16, 1, 0.3, 1) forwards;
     }
 
-    /* ===== INPUTS, SELECTS, TEXTAREAS (MODERN BESPOKE CAPSULES) ===== */
-    #absenBossRoot input:not([type="submit"]):not([type="file"]):not([type="checkbox"]),
+    /* ===== INPUTS, SELECTS, TEXTAREAS (BERSIH, PRESISI & TIDAK MERUSAK SLIDER/STEPPER) ===== */
+    #absenBossRoot input:not([type="submit"]):not([type="button"]):not([type="file"]):not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([type="color"]):not([type="hidden"]):not(.tol-stepper-input),
     #absenBossRoot select,
     #absenBossRoot textarea {
-      background-color: #F8FAFC !important;
-      border: 1.5px solid #E2E8F0 !important;
-      color: #0F172A !important;
-      border-radius: 1rem !important;
-      padding: 0.75rem 1rem !important;
-      font-size: 0.825rem;
-      transition: all 0.2s ease;
+      background-color: #F8FAFC;
+      border: 1.5px solid #CBD5E1;
+      color: #0F172A;
+      border-radius: 0.875rem;
+      padding: 0.625rem 0.875rem;
+      font-size: 0.8125rem;
+      transition: border-color 0.18s ease, box-shadow 0.18s ease, background-color 0.18s ease;
     }
-    #absenBossRoot input:focus, 
-    #absenBossRoot select:focus, 
+    #absenBossRoot input:not([type="submit"]):not([type="button"]):not([type="file"]):not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([type="color"]):not([type="hidden"]):not(.tol-stepper-input):focus,
+    #absenBossRoot select:focus,
     #absenBossRoot textarea:focus {
-      border-color: #6366F1 !important;
-      box-shadow: 0 0 0 4px rgba(99, 102, 241, 0.16) !important;
+      border-color: #4F46E5 !important;
+      box-shadow: 0 0 0 3px rgba(79, 70, 229, 0.16) !important;
       background-color: #FFFFFF !important;
       outline: none !important;
+    }
+    #absenBossRoot input.tol-stepper-input {
+      background-color: transparent !important;
+      border: none !important;
+      border-radius: 0 !important;
+      box-shadow: none !important;
+      padding: 0 0.25rem !important;
+      -moz-appearance: textfield;
+      appearance: textfield;
+    }
+    #absenBossRoot input.tol-stepper-input::-webkit-outer-spin-button,
+    #absenBossRoot input.tol-stepper-input::-webkit-inner-spin-button {
+      -webkit-appearance: none;
+      margin: 0;
+    }
+    #absenBossRoot input.tol-stepper-input:focus {
+      outline: none !important;
+      box-shadow: none !important;
+    }
+    #absenBossRoot input[type="range"] {
+      background: transparent !important;
+      border: none !important;
+      padding: 0 !important;
+      box-shadow: none !important;
     }
     #absenBossRoot select option {
       background-color: #FFFFFF !important;
       color: #0F172A !important;
+    }
+    #globalSearchInput {
+      padding-left: 2.65rem !important;
+      border-radius: 9999px !important;
+    }
+    #matrixFilterSearch {
+      padding-left: 2.35rem !important;
     }
 
     /* ===== TABEL BERSIH, LEGA & PROFESIONAL ===== */
@@ -377,28 +419,50 @@
       border-collapse: separate !important;
       border-spacing: 0 !important;
       width: 100% !important;
+      font-variant-numeric: tabular-nums;
     }
     #absenBossRoot thead tr {
       background: #F8FAFC !important;
-      border-bottom: 2px solid #E2E8F0 !important;
+      border-bottom: 1.5px solid #E2E8F0 !important;
     }
     #absenBossRoot thead th {
       color: #475569 !important;
       font-weight: 800 !important;
       text-transform: uppercase !important;
-      font-size: 0.7rem !important;
+      font-size: 0.6875rem !important;
       letter-spacing: 0.05em !important;
-      padding: 0.95rem 0.85rem !important;
+      padding: 0.85rem 0.85rem !important;
+      white-space: nowrap;
     }
     #absenBossRoot tbody tr {
       border-bottom: 1px solid #F1F5F9 !important;
-      transition: background-color 0.18s ease, transform 0.15s ease !important;
+      transition: background-color 0.15s ease !important;
     }
     #absenBossRoot tbody tr:hover {
-      background: #F8FAFC !important;
+      background: rgba(99, 102, 241, 0.035) !important;
     }
     #absenBossRoot tbody td {
-      padding: 0.95rem 0.85rem !important;
+      padding: 0.85rem 0.85rem !important;
+      vertical-align: middle;
+    }
+
+    /* PRESISI ANGKA TABULAR UNTUK JAM & STATISTIK */
+    #sidebarLiveClock, #statHadirCount, #statTelatCount, #statBelumCount, #statCutiCount, #statSiteCount, #monthlyCalendarGrid {
+      font-variant-numeric: tabular-nums;
+    }
+
+    /* HORMATI PREFERENSI REDUCED MOTION (AKSESIBILITAS) */
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 0.01ms !important;
+        scroll-behavior: auto !important;
+      }
+      .animate-marquee-text {
+        animation: none !important;
+        transform: none !important;
+      }
     }
 
     /* SCROLLBAR CUSTOM BERSIH */
@@ -1205,13 +1269,13 @@
         </nav>
       </div>
 
-      <div class="p-4 border-t border-slate-100">
-        <div class="bg-slate-50 p-3 rounded-xl mb-3 text-center">
-          <span class="text-[10px] font-bold text-slate-400 block uppercase"><span class="w-1.5 h-1.5 rounded-full bg-emerald-400 pulse-live-dot inline-block mr-1"></span> Waktu WITA (24 Jam)</span>
-          <span class="text-sm font-extrabold text-slate-700" id="sidebarLiveClock">--:--:--</span>
+      <div class="p-4 border-t border-slate-200/70 space-y-2.5">
+        <div class="bg-slate-50/90 border border-slate-200/70 p-3 rounded-2xl text-center">
+          <span class="text-[10px] font-bold text-slate-500 block uppercase tracking-wide"><span class="w-1.5 h-1.5 rounded-full bg-emerald-500 pulse-live-dot inline-block mr-1" aria-hidden="true"></span> Waktu WITA (24 Jam)</span>
+          <span class="text-sm font-black text-slate-800 tracking-wider tabular-nums block mt-0.5" id="sidebarLiveClock">--:--:--</span>
         </div>
-        <button class="w-full flex items-center gap-3 px-3 py-2.5 text-slate-500 hover:text-rose-600 hover:bg-rose-50 rounded-xl text-xs font-bold transition" onclick="logout()">
-          <i class="fa-solid fa-arrow-right-from-bracket text-sm"></i>
+        <button class="w-full flex items-center justify-center gap-2.5 px-3 py-2.5 text-slate-600 hover:text-rose-600 hover:bg-rose-50 border border-transparent hover:border-rose-200/70 rounded-xl text-xs font-bold transition-colors" onclick="logout()">
+          <i class="fa-solid fa-arrow-right-from-bracket text-sm" aria-hidden="true"></i>
           <span>Keluar Akun</span>
         </button>
       </div>
@@ -1221,33 +1285,33 @@
     <div class="flex-1 flex flex-col min-h-screen overflow-hidden">
 
       <!-- TOPBAR NAVIGASI & PENCARIAN -->
-      <header class="bg-white border-b border-slate-100 px-4 sm:px-6 py-3 flex items-center justify-between flex-shrink-0 z-20 gap-3">
+      <header class="bg-white/95 backdrop-blur-md border-b border-slate-200/80 px-4 sm:px-6 py-3 flex items-center justify-between flex-shrink-0 z-20 gap-3">
         <div class="flex items-center gap-2.5 flex-1 max-w-xl">
-          <button class="lg:hidden flex items-center gap-1.5 px-3 py-2 bg-slate-100 hover:bg-indigo-50 text-slate-700 hover:text-indigo-600 rounded-xl text-xs font-bold transition active:scale-95 border border-slate-200 shadow-xs shrink-0" onclick="toggleMobileDrawer()" title="Buka Menu Navigasi" type="button">
-            <i class="fa-solid fa-bars text-sm"></i>
+          <button class="lg:hidden flex items-center gap-1.5 px-3 h-10 bg-slate-100 hover:bg-indigo-50 text-slate-700 hover:text-indigo-700 rounded-xl text-xs font-bold transition-colors border border-slate-200/80 shrink-0" onclick="toggleMobileDrawer()" title="Buka Menu Navigasi" aria-label="Buka Menu Navigasi" type="button">
+            <i class="fa-solid fa-bars text-sm" aria-hidden="true"></i>
             <span class="text-[11px] font-extrabold hidden xs:inline">Menu</span>
           </button>
           
           <div class="relative w-full">
-            <i class="fa-solid fa-magnifying-glass absolute left-4 top-1/2 -translate-y-1/2 text-slate-400 text-xs pointer-events-none"></i>
-            <input class="w-full pl-11 pr-4 py-2.5 bg-slate-50 border border-slate-200 rounded-full text-xs font-medium focus:outline-none focus:border-indigo-600 focus:bg-white transition" id="globalSearchInput" oninput="handleGlobalSearch(event)" placeholder="Cari nama karyawan, jabatan, site, atau status..." type="text" />
+            <i class="fa-solid fa-magnifying-glass absolute left-4 top-1/2 -translate-y-1/2 text-slate-400 text-xs pointer-events-none" aria-hidden="true"></i>
+            <input class="w-full h-10 pl-11 pr-4 bg-slate-50 border border-slate-200 rounded-full text-xs font-medium text-slate-800 placeholder:text-slate-400 focus:outline-none focus:border-indigo-600 focus:bg-white transition-colors" id="globalSearchInput" oninput="handleGlobalSearch(event)" placeholder="Cari nama karyawan, jabatan, site, atau status..." type="text" aria-label="Pencarian global" />
           </div>
         </div>
 
         <!-- TOOLBAR KANAN -->
-        <div class="flex items-center gap-2 sm:gap-3 shrink-0">
-          <button class="w-9 h-9 bg-slate-50 hover:bg-slate-100 text-slate-600 rounded-xl flex items-center justify-center transition active:scale-95 border border-slate-200 shadow-sm" onclick="refreshDataManual()" title="Segarkan Data dari Database">
-            <i class="fa-solid fa-rotate text-xs" id="btnRefreshIcon"></i>
+        <div class="flex items-center gap-2 sm:gap-2.5 shrink-0">
+          <button class="w-10 h-10 bg-slate-50 hover:bg-indigo-50 text-slate-600 hover:text-indigo-700 rounded-xl flex items-center justify-center transition-colors border border-slate-200/80" onclick="refreshDataManual()" title="Segarkan Data dari Database" aria-label="Segarkan Data dari Database">
+            <i class="fa-solid fa-rotate text-xs" id="btnRefreshIcon" aria-hidden="true"></i>
           </button>
 
-          <button class="hidden md:flex items-center gap-2 px-3.5 py-2 bg-indigo-600 hover:bg-indigo-700 text-white rounded-xl text-xs font-bold shadow-md shadow-indigo-600/20 transition" id="topbarBtnAddEmp" onclick="openModalKaryawan()" style="display: none !important;">
-            <i class="fa-solid fa-user-plus text-[11px]"></i>
+          <button class="hidden md:flex items-center gap-2 px-4 h-10 bg-indigo-600 hover:bg-indigo-700 text-white rounded-xl text-xs font-bold shadow-md shadow-indigo-600/20 transition-colors" id="topbarBtnAddEmp" onclick="openModalKaryawan()" style="display: none !important;">
+            <i class="fa-solid fa-user-plus text-[11px]" aria-hidden="true"></i>
             <span>Tambah Karyawan</span>
           </button>
 
           <!-- TOMBOL KELUAR DI TOPBAR (MUDAH DIAKSES ADMIN & KARYAWAN) -->
-          <button class="flex items-center gap-1.5 px-3 py-2 bg-rose-50 hover:bg-rose-100 text-rose-600 rounded-xl text-xs font-bold border border-rose-200 transition active:scale-95 shadow-sm" onclick="confirmLogout()" title="Keluar dari Akun">
-            <i class="fa-solid fa-arrow-right-from-bracket text-xs"></i>
+          <button class="flex items-center gap-1.5 px-3.5 h-10 bg-rose-50 hover:bg-rose-100 text-rose-700 rounded-xl text-xs font-bold border border-rose-200/80 transition-colors" onclick="confirmLogout()" title="Keluar dari Akun" aria-label="Keluar dari Akun">
+            <i class="fa-solid fa-arrow-right-from-bracket text-xs" aria-hidden="true"></i>
             <span class="hidden sm:inline">Keluar</span>
           </button>
         </div>
@@ -1310,118 +1374,120 @@
                 <i class="fa-solid fa-arrow-right text-[10px]"></i>
               </button>
             </div>
-            <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-4 sm:gap-5">
-              <div class="neo-card rounded-3xl p-5 sm:p-6 flex flex-col items-center text-center cursor-pointer active:scale-95 group hover:border-emerald-400" onclick="filterDashboardTable('HADIR')" title="Klik untuk filter yang sudah absen">
-                <div class="w-12 h-12 sm:w-14 sm:h-14 rounded-2xl bg-gradient-to-tr from-emerald-500 to-teal-400 text-white flex items-center justify-center text-xl sm:text-2xl mb-3 shadow-lg shadow-emerald-500/30 group-hover:scale-110 transition-transform">
-                  <i class="fa-solid fa-user-check"></i>
+            <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-3.5 sm:gap-4">
+              <div class="neo-card rounded-3xl p-4 sm:p-5 flex flex-col items-center text-center cursor-pointer group hover:border-emerald-400" onclick="filterDashboardTable('HADIR')" title="Klik untuk filter yang sudah absen">
+                <div class="w-12 h-12 rounded-2xl bg-gradient-to-tr from-emerald-500 to-teal-400 text-white flex items-center justify-center text-xl mb-3 shadow-md shadow-emerald-500/25 transition-transform duration-200 group-hover:scale-105">
+                  <i class="fa-solid fa-user-check" aria-hidden="true"></i>
                 </div>
-                <span class="text-[11px] sm:text-xs font-extrabold text-slate-400 uppercase tracking-wider">Sudah Absen</span>
-                <span class="text-xl sm:text-2xl font-black text-slate-800 mt-1" id="statHadirCount">0 <span class="text-xs font-bold text-slate-400 font-normal">Karyawan</span></span>
+                <span class="text-[11px] font-extrabold text-slate-500 uppercase tracking-wider">Sudah Absen</span>
+                <span class="text-xl sm:text-2xl font-black text-slate-800 mt-1 tabular-nums" id="statHadirCount">0 <span class="text-xs font-bold text-slate-500 font-normal">Karyawan</span></span>
               </div>
 
-              <div class="neo-card rounded-3xl p-5 sm:p-6 flex flex-col items-center text-center cursor-pointer active:scale-95 group hover:border-amber-400" onclick="filterDashboardTable('TERLAMBAT')" title="Klik untuk filter terlambat">
-                <div class="w-12 h-12 sm:w-14 sm:h-14 rounded-2xl bg-gradient-to-tr from-amber-500 to-orange-400 text-white flex items-center justify-center text-xl sm:text-2xl mb-3 shadow-lg shadow-amber-500/30 group-hover:scale-110 transition-transform">
-                  <i class="fa-solid fa-clock-rotate-left"></i>
+              <div class="neo-card rounded-3xl p-4 sm:p-5 flex flex-col items-center text-center cursor-pointer group hover:border-amber-400" onclick="filterDashboardTable('TERLAMBAT')" title="Klik untuk filter terlambat">
+                <div class="w-12 h-12 rounded-2xl bg-gradient-to-tr from-amber-500 to-orange-400 text-white flex items-center justify-center text-xl mb-3 shadow-md shadow-amber-500/25 transition-transform duration-200 group-hover:scale-105">
+                  <i class="fa-solid fa-clock-rotate-left" aria-hidden="true"></i>
                 </div>
-                <span class="text-[11px] sm:text-xs font-extrabold text-slate-400 uppercase tracking-wider">Terlambat</span>
-                <span class="text-xl sm:text-2xl font-black text-slate-800 mt-1" id="statTelatCount">0 <span class="text-xs font-bold text-slate-400 font-normal">Karyawan</span></span>
+                <span class="text-[11px] font-extrabold text-slate-500 uppercase tracking-wider">Terlambat</span>
+                <span class="text-xl sm:text-2xl font-black text-slate-800 mt-1 tabular-nums" id="statTelatCount">0 <span class="text-xs font-bold text-slate-500 font-normal">Karyawan</span></span>
               </div>
 
-              <div class="neo-card rounded-3xl p-5 sm:p-6 flex flex-col items-center text-center cursor-pointer active:scale-95 group hover:border-rose-400" onclick="filterDashboardTable('BELUM')" title="Klik untuk filter belum absen">
-                <div class="w-12 h-12 sm:w-14 sm:h-14 rounded-2xl bg-gradient-to-tr from-rose-500 to-pink-500 text-white flex items-center justify-center text-xl sm:text-2xl mb-3 shadow-lg shadow-rose-500/30 group-hover:scale-110 transition-transform">
-                  <i class="fa-solid fa-user-xmark"></i>
+              <div class="neo-card rounded-3xl p-4 sm:p-5 flex flex-col items-center text-center cursor-pointer group hover:border-rose-400" onclick="filterDashboardTable('BELUM')" title="Klik untuk filter belum absen">
+                <div class="w-12 h-12 rounded-2xl bg-gradient-to-tr from-rose-500 to-pink-500 text-white flex items-center justify-center text-xl mb-3 shadow-md shadow-rose-500/25 transition-transform duration-200 group-hover:scale-105">
+                  <i class="fa-solid fa-user-xmark" aria-hidden="true"></i>
                 </div>
-                <span class="text-[11px] sm:text-xs font-extrabold text-slate-400 uppercase tracking-wider">Belum Absen</span>
-                <span class="text-xl sm:text-2xl font-black text-slate-800 mt-1" id="statBelumCount">0 <span class="text-xs font-bold text-slate-400 font-normal">Karyawan</span></span>
+                <span class="text-[11px] font-extrabold text-slate-500 uppercase tracking-wider">Belum Absen</span>
+                <span class="text-xl sm:text-2xl font-black text-slate-800 mt-1 tabular-nums" id="statBelumCount">0 <span class="text-xs font-bold text-slate-500 font-normal">Karyawan</span></span>
               </div>
 
-              <div class="neo-card rounded-3xl p-5 sm:p-6 flex flex-col items-center text-center cursor-pointer active:scale-95 group hover:border-cyan-400" onclick="navigateMenu('izin')" title="Klik untuk buka Approval Izin, Cuti &amp; Off">
-                <div class="w-12 h-12 sm:w-14 sm:h-14 rounded-2xl bg-gradient-to-tr from-cyan-500 to-blue-500 text-white flex items-center justify-center text-xl sm:text-2xl mb-3 shadow-lg shadow-cyan-500/30 group-hover:scale-110 transition-transform">
-                  <i class="fa-solid fa-file-medical"></i>
+              <div class="neo-card rounded-3xl p-4 sm:p-5 flex flex-col items-center text-center cursor-pointer group hover:border-cyan-400" onclick="navigateMenu('izin')" title="Klik untuk buka Approval Izin, Cuti &amp; Off">
+                <div class="w-12 h-12 rounded-2xl bg-gradient-to-tr from-cyan-500 to-blue-500 text-white flex items-center justify-center text-xl mb-3 shadow-md shadow-cyan-500/25 transition-transform duration-200 group-hover:scale-105">
+                  <i class="fa-solid fa-file-medical" aria-hidden="true"></i>
                 </div>
-                <span class="text-[11px] sm:text-xs font-extrabold text-slate-400 uppercase tracking-wider">Izin / Cuti / Off</span>
-                <span class="text-xl sm:text-2xl font-black text-slate-800 mt-1" id="statCutiCount">0 <span class="text-xs font-bold text-slate-400 font-normal">Karyawan</span></span>
+                <span class="text-[11px] font-extrabold text-slate-500 uppercase tracking-wider">Izin / Cuti / Off</span>
+                <span class="text-xl sm:text-2xl font-black text-slate-800 mt-1 tabular-nums" id="statCutiCount">0 <span class="text-xs font-bold text-slate-500 font-normal">Karyawan</span></span>
               </div>
 
-              <div class="neo-card rounded-3xl p-5 sm:p-6 flex flex-col items-center text-center cursor-pointer active:scale-95 group hover:border-indigo-400 col-span-2 sm:col-span-1" onclick="navigateMenu('sites')" title="Klik untuk atur Site &amp; Radius GPS">
-                <div class="w-12 h-12 sm:w-14 sm:h-14 rounded-2xl bg-gradient-to-tr from-indigo-500 to-purple-500 text-white flex items-center justify-center text-xl sm:text-2xl mb-3 shadow-lg shadow-indigo-500/30 group-hover:scale-110 transition-transform">
-                  <i class="fa-solid fa-map-location-dot"></i>
+              <div class="neo-card rounded-3xl p-4 sm:p-5 flex flex-col items-center text-center cursor-pointer group hover:border-indigo-400 col-span-2 sm:col-span-1" onclick="navigateMenu('sites')" title="Klik untuk atur Site &amp; Radius GPS">
+                <div class="w-12 h-12 rounded-2xl bg-gradient-to-tr from-indigo-500 to-purple-500 text-white flex items-center justify-center text-xl mb-3 shadow-md shadow-indigo-500/25 transition-transform duration-200 group-hover:scale-105">
+                  <i class="fa-solid fa-map-location-dot" aria-hidden="true"></i>
                 </div>
-                <span class="text-[11px] sm:text-xs font-extrabold text-slate-400 uppercase tracking-wider">Site &amp; Radius</span>
-                <span class="text-xl sm:text-2xl font-black text-slate-800 mt-1" id="statSiteCount">0 <span class="text-xs font-bold text-slate-400 font-normal">Lokasi</span></span>
+                <span class="text-[11px] font-extrabold text-slate-500 uppercase tracking-wider">Site &amp; Radius</span>
+                <span class="text-xl sm:text-2xl font-black text-slate-800 mt-1 tabular-nums" id="statSiteCount">0 <span class="text-xs font-bold text-slate-500 font-normal">Lokasi</span></span>
               </div>
             </div>
           </div>
 
           <!-- FITUR APLIKASI SLIP GAJI & WHATSAPP (DI KELOLA SUPERADMIN) -->
-          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 sm:gap-4">
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5 sm:gap-4">
             <!-- KARTU FITUR SLIP GAJI -->
-            <div class="neo-card rounded-3xl p-5 sm:p-6 flex items-center justify-between border border-slate-200/80 hover:border-emerald-400 transition-all shadow-sm group bg-white/95">
-              <div class="flex items-center gap-3.5">
-                <div class="w-12 h-12 rounded-2xl bg-emerald-50 text-emerald-600 flex items-center justify-center text-xl shadow-xs group-hover:scale-110 transition-transform">
-                  <i class="fa-solid fa-file-invoice-dollar"></i>
+            <div class="neo-card rounded-3xl p-4 sm:p-5 flex items-center justify-between gap-3 group">
+              <div class="flex items-center gap-3.5 min-w-0">
+                <div class="w-11 h-11 rounded-2xl bg-emerald-50 border border-emerald-200/70 text-emerald-600 flex items-center justify-center text-lg shrink-0">
+                  <i class="fa-solid fa-file-invoice-dollar" aria-hidden="true"></i>
                 </div>
-                <div>
+                <div class="min-w-0">
                   <div class="flex items-center gap-2">
-                    <h4 class="text-sm font-black text-slate-800">Slip Gaji</h4>
-                    <span class="px-2 py-0.5 rounded-full text-[9px] font-bold bg-emerald-100 text-emerald-700">Aplikasi</span>
+                    <h4 class="text-sm font-black text-slate-800 truncate">Slip Gaji</h4>
+                    <span class="px-2 py-0.5 rounded-full text-[9px] font-bold bg-emerald-100 text-emerald-800 shrink-0">Aplikasi</span>
                   </div>
-                  <p class="text-xs text-slate-400 mt-0.5">Tautan aplikasi slip gaji &amp; penggajian online</p>
+                  <p class="text-xs text-slate-500 mt-0.5 truncate">Tautan aplikasi slip gaji &amp; penggajian online</p>
                 </div>
               </div>
-              <div class="flex items-center gap-1.5">
-                <button type="button" onclick="openSlipGajiLink()" class="px-3.5 py-2 bg-emerald-600 hover:bg-emerald-700 text-white rounded-xl text-xs font-bold transition-all active:scale-95 shadow-sm flex items-center gap-1.5" title="Buka Aplikasi Slip Gaji">
-                  <i class="fa-solid fa-arrow-up-right-from-square text-[11px]"></i> Buka
+              <div class="flex items-center gap-1.5 shrink-0">
+                <button type="button" onclick="openSlipGajiLink()" class="px-3.5 h-9 bg-emerald-600 hover:bg-emerald-700 text-white rounded-xl text-xs font-bold transition-colors shadow-sm flex items-center gap-1.5" title="Buka Aplikasi Slip Gaji">
+                  <i class="fa-solid fa-arrow-up-right-from-square text-[11px]" aria-hidden="true"></i>
+                  <span>Buka</span>
                 </button>
-                <button type="button" onclick="openModalManageSlipGaji()" class="p-2 bg-slate-100 hover:bg-slate-200 text-slate-600 rounded-xl text-xs font-bold transition active:scale-95" title="Kelola Link Aplikasi Slip Gaji (SuperAdmin)">
-                  <i class="fa-solid fa-gear"></i>
+                <button type="button" onclick="openModalManageSlipGaji()" class="w-9 h-9 bg-slate-100 hover:bg-slate-200 text-slate-600 rounded-xl text-xs font-bold transition-colors flex items-center justify-center" title="Kelola Link Aplikasi Slip Gaji (SuperAdmin)" aria-label="Kelola Link Aplikasi Slip Gaji">
+                  <i class="fa-solid fa-gear" aria-hidden="true"></i>
                 </button>
               </div>
             </div>
 
             <!-- KARTU FITUR WHATSAPP -->
-            <div class="neo-card rounded-3xl p-5 sm:p-6 flex items-center justify-between border border-slate-200/80 hover:border-emerald-400 transition-all shadow-sm group bg-white/95">
-              <div class="flex items-center gap-3.5">
-                <div class="w-12 h-12 rounded-2xl bg-green-50 text-green-600 flex items-center justify-center text-2xl shadow-xs group-hover:scale-110 transition-transform">
-                  <i class="fa-brands fa-whatsapp"></i>
+            <div class="neo-card rounded-3xl p-4 sm:p-5 flex items-center justify-between gap-3 group">
+              <div class="flex items-center gap-3.5 min-w-0">
+                <div class="w-11 h-11 rounded-2xl bg-green-50 border border-green-200/70 text-green-600 flex items-center justify-center text-xl shrink-0">
+                  <i class="fa-brands fa-whatsapp" aria-hidden="true"></i>
                 </div>
-                <div>
+                <div class="min-w-0">
                   <div class="flex items-center gap-2">
-                    <h4 class="text-sm font-black text-slate-800">WhatsApp</h4>
-                    <span class="px-2 py-0.5 rounded-full text-[9px] font-bold bg-green-100 text-green-700">Official</span>
+                    <h4 class="text-sm font-black text-slate-800 truncate">WhatsApp</h4>
+                    <span class="px-2 py-0.5 rounded-full text-[9px] font-bold bg-green-100 text-green-800 shrink-0">Official</span>
                   </div>
-                  <p class="text-xs text-slate-400 mt-0.5">Grup koordinasi / Layanan WhatsApp tim</p>
+                  <p class="text-xs text-slate-500 mt-0.5 truncate">Grup koordinasi / Layanan WhatsApp tim</p>
                 </div>
               </div>
-              <div class="flex items-center gap-1.5">
-                <button type="button" onclick="openWhatsappLink()" class="px-3.5 py-2 bg-green-600 hover:bg-green-700 text-white rounded-xl text-xs font-bold transition-all active:scale-95 shadow-sm flex items-center gap-1.5" title="Buka WhatsApp">
-                  <i class="fa-solid fa-arrow-up-right-from-square text-[11px]"></i> Buka
+              <div class="flex items-center gap-1.5 shrink-0">
+                <button type="button" onclick="openWhatsappLink()" class="px-3.5 h-9 bg-green-600 hover:bg-green-700 text-white rounded-xl text-xs font-bold transition-colors shadow-sm flex items-center gap-1.5" title="Buka WhatsApp">
+                  <i class="fa-solid fa-arrow-up-right-from-square text-[11px]" aria-hidden="true"></i>
+                  <span>Buka</span>
                 </button>
-                <button type="button" onclick="openModalManageWhatsapp()" class="p-2 bg-slate-100 hover:bg-slate-200 text-slate-600 rounded-xl text-xs font-bold transition active:scale-95" title="Kelola Link WhatsApp (SuperAdmin)">
-                  <i class="fa-solid fa-gear"></i>
+                <button type="button" onclick="openModalManageWhatsapp()" class="w-9 h-9 bg-slate-100 hover:bg-slate-200 text-slate-600 rounded-xl text-xs font-bold transition-colors flex items-center justify-center" title="Kelola Link WhatsApp (SuperAdmin)" aria-label="Kelola Link WhatsApp">
+                  <i class="fa-solid fa-gear" aria-hidden="true"></i>
                 </button>
               </div>
             </div>
           </div>
 
           <!-- TABEL MONITORING STATUS KARYAWAN HARI INI -->
-          <div class="neo-card rounded-3xl p-5 sm:p-6 shadow-sm border border-slate-200/60">
+          <div class="neo-card rounded-3xl p-5 sm:p-6">
             <div class="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 mb-4">
               <div>
-                <h4 class="text-sm font-extrabold text-slate-800">Aktivitas Presensi Karyawan Hari Ini</h4>
-                <p class="text-xs text-slate-400">Tersinkronisasi otomatis dengan foto profil resmi dan tautan selfie Google Drive.</p>
+                <h4 class="text-sm font-black text-slate-800">Aktivitas Presensi Karyawan Hari Ini</h4>
+                <p class="text-xs text-slate-500 mt-0.5">Tersinkronisasi otomatis dengan foto profil resmi dan tautan selfie.</p>
               </div>
-              <div class="flex items-center gap-1.5 bg-slate-100/90 p-1 rounded-full text-xs font-bold border border-slate-200/60 shadow-inner">
-                <button class="px-3 py-1 rounded-full bg-white shadow-xs text-indigo-600 transition active:scale-95" onclick="filterDashboardTable('ALL')">Semua</button>
-                <button class="px-3 py-1 rounded-full text-slate-500 hover:text-slate-800 transition active:scale-95" onclick="filterDashboardTable('HADIR')">Sudah Absen</button>
-                <button class="px-3 py-1 rounded-full text-slate-500 hover:text-slate-800 transition active:scale-95" onclick="filterDashboardTable('BELUM')">Belum Absen</button>
+              <div class="flex items-center gap-1 bg-slate-100/90 p-1 rounded-full text-xs font-bold border border-slate-200/80">
+                <button class="px-3.5 py-1.5 rounded-full bg-white shadow-xs text-indigo-700 transition-colors" onclick="filterDashboardTable('ALL')">Semua</button>
+                <button class="px-3.5 py-1.5 rounded-full text-slate-600 hover:text-slate-900 transition-colors" onclick="filterDashboardTable('HADIR')">Sudah Absen</button>
+                <button class="px-3.5 py-1.5 rounded-full text-slate-600 hover:text-slate-900 transition-colors" onclick="filterDashboardTable('BELUM')">Belum Absen</button>
               </div>
             </div>
 
-            <div class="overflow-x-auto rounded-2xl border border-slate-100">
+            <div class="overflow-x-auto rounded-2xl border border-slate-200/80">
               <table class="w-full text-left border-collapse text-xs">
                 <thead>
-                  <tr class="border-b border-slate-100 bg-slate-50/70 text-slate-400 font-bold uppercase tracking-wider text-[10px]">
+                  <tr class="border-b border-slate-200/80 bg-slate-50 text-slate-600 font-bold uppercase tracking-wider text-[10px]">
                     <th class="py-3 px-3">Karyawan</th>
                     <th class="py-3 px-3">Jabatan &amp; Site</th>
                     <th class="py-3 px-3">Jam Masuk (24h)</th>
@@ -1430,7 +1496,7 @@
                     <th class="py-3 px-3 text-right">Aksi</th>
                   </tr>
                 </thead>
-                <tbody class="divide-y divide-slate-50" id="dashboardTableBody"></tbody>
+                <tbody class="divide-y divide-slate-100" id="dashboardTableBody"></tbody>
               </table>
             </div>
           </div>
@@ -2082,16 +2148,16 @@
             <!-- Filter Bar: Nama, Site, Bulan, Tahun -->
             <div class="grid grid-cols-2 md:grid-cols-4 lg:grid-cols-5 gap-3 p-4 bg-slate-50/80 rounded-2xl border border-slate-200/70 text-xs">
               <div id="matrixFilterSearchContainer" class="col-span-2 md:col-span-1">
-                <label class="block text-[10px] font-bold text-slate-500 uppercase tracking-wider mb-1">Cari Nama / Jabatan</label>
+                <label for="matrixFilterSearch" class="block text-[10px] font-bold text-slate-500 uppercase tracking-wider mb-1">Cari Nama / Jabatan</label>
                 <div class="relative">
-                  <i class="fa-solid fa-magnifying-glass absolute left-3 top-2.5 text-slate-400 text-xs"></i>
-                  <input type="text" id="matrixFilterSearch" oninput="applyMatrixFilters()" placeholder="Ketik nama karyawan..." class="w-full pl-8 pr-3 py-2 bg-white border border-slate-200 rounded-xl font-medium text-slate-800 focus:outline-none focus:border-indigo-600 shadow-sm" />
+                  <i class="fa-solid fa-magnifying-glass absolute left-3 top-1/2 -translate-y-1/2 text-slate-400 text-xs pointer-events-none" aria-hidden="true"></i>
+                  <input type="text" id="matrixFilterSearch" oninput="applyMatrixFilters()" placeholder="Ketik nama karyawan..." class="w-full h-10 pl-9 pr-3 bg-white border border-slate-200 rounded-xl font-medium text-slate-800 focus:outline-none focus:border-indigo-600 shadow-sm" />
                 </div>
               </div>
 
               <div id="matrixFilterSiteContainer" class="col-span-2 md:col-span-1">
-                <label class="block text-[10px] font-bold text-slate-500 uppercase tracking-wider mb-1">Lokasi Site</label>
-                <select id="matrixFilterSite" onchange="applyMatrixFilters()" class="w-full px-3 py-2 bg-white border border-slate-200 rounded-xl font-semibold text-slate-700 focus:outline-none focus:border-indigo-600 shadow-sm">
+                <label for="matrixFilterSite" class="block text-[10px] font-bold text-slate-500 uppercase tracking-wider mb-1">Lokasi Site (Sesuai Kehadiran)</label>
+                <select id="matrixFilterSite" onchange="applyMatrixFilters()" class="w-full h-10 px-3 bg-white border border-slate-200 rounded-xl font-semibold text-slate-700 focus:outline-none focus:border-indigo-600 shadow-sm">
                   <option value="ALL">📍 Semua Site Lokasi</option>
                 </select>
               </div>
@@ -2322,210 +2388,334 @@
         <!-- =================================================================== -->
         <section class="space-y-6 hidden" id="viewSites">
           <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
-            <div class="lg:col-span-7 neo-card rounded-3xl p-6 border border-slate-200/60 shadow-sm space-y-4">
-              <div class="flex flex-wrap items-center justify-between gap-2">
-                <div>
-                  <h3 class="text-base font-black text-slate-800">Peta Titik Site &amp; Radius Geofencing</h3>
-                  <p class="text-xs text-slate-400">Geser pin marker, klik titik di peta, ketik/tempel koordinat langsung (Latitude/Longitude), atau klik "Lokasi Saat Ini".</p>
+            <div class="lg:col-span-7 neo-card rounded-3xl p-5 sm:p-6 space-y-4">
+              <div class="flex flex-wrap items-start justify-between gap-3 pb-3 border-b border-slate-100">
+                <div class="space-y-1">
+                  <div class="inline-flex items-center gap-1.5 px-2.5 py-1 bg-emerald-50 text-emerald-700 text-[10px] font-extrabold rounded-full border border-emerald-200/70 tracking-wide">
+                    <i class="fa-solid fa-satellite-dish text-[9px]" aria-hidden="true"></i>
+                    <span>KALIBRASI GEOFENCING GPS</span>
+                  </div>
+                  <h3 class="text-base font-black text-slate-800 leading-snug">Peta Titik Site &amp; Radius Geofencing</h3>
+                  <p class="text-[11px] text-slate-500 leading-relaxed">Geser pin marker, klik titik di peta, ketik/tempel koordinat langsung, atau klik &ldquo;Lokasi Saat Ini&rdquo;.</p>
                 </div>
                 <div class="flex flex-wrap items-center gap-2 w-full sm:w-auto">
-                  <button class="flex-1 sm:flex-none px-3.5 py-1.5 bg-indigo-50 text-indigo-700 font-bold text-xs rounded-full hover:bg-indigo-100 transition active:scale-95 border border-indigo-200/60 shadow-xs flex items-center justify-center gap-1.5 whitespace-nowrap" onclick="setCurrentLocationToSiteMap()" type="button">
-                    <i class="fa-solid fa-location-crosshairs"></i> Lokasi Saat Ini
+                  <button class="flex-1 sm:flex-none px-3.5 h-9 bg-indigo-50 text-indigo-700 font-bold text-xs rounded-full hover:bg-indigo-100 transition-colors border border-indigo-200/80 flex items-center justify-center gap-1.5 whitespace-nowrap" onclick="setCurrentLocationToSiteMap()" type="button">
+                    <i class="fa-solid fa-location-crosshairs" aria-hidden="true"></i>
+                    <span>Lokasi Saat Ini</span>
                   </button>
-                  <button id="btnViewSitesAdd" class="flex-1 sm:flex-none px-3.5 py-1.5 bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs rounded-full transition active:scale-95 shadow-sm flex items-center justify-center gap-1.5 whitespace-nowrap" onclick="openAddSiteModal()" type="button" title="Daftarkan titik site baru">
-                    <i class="fa-solid fa-plus-circle"></i> Tambah Titik Site Baru
+                  <button id="btnViewSitesAdd" class="flex-1 sm:flex-none px-3.5 h-9 bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs rounded-full transition-colors shadow-sm flex items-center justify-center gap-1.5 whitespace-nowrap" onclick="openAddSiteModal()" type="button" title="Daftarkan titik site baru">
+                    <i class="fa-solid fa-plus-circle" aria-hidden="true"></i>
+                    <span>Tambah Titik Site Baru</span>
                   </button>
                 </div>
               </div>
 
-              <div class="w-full h-72 rounded-2xl border border-slate-200 overflow-hidden relative z-10 shadow-inner" id="siteConfigMap"></div>
+              <div class="w-full h-72 rounded-2xl border border-slate-200/90 overflow-hidden relative z-10 shadow-inner" id="siteConfigMap"></div>
 
-              <div class="grid grid-cols-2 gap-3 text-xs">
+              <div class="p-3.5 bg-slate-50/80 rounded-2xl border border-slate-200/75 grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
                 <div>
                   <div class="flex items-center justify-between mb-1">
-                    <label class="block font-bold text-slate-600">Pilih Site Lokasi Terdaftar</label>
-                    <button type="button" onclick="openAddSiteModal()" class="text-[11px] font-bold text-emerald-600 hover:text-emerald-700 flex items-center gap-1 active:scale-95 transition" title="Tambah site baru">
-                      <i class="fa-solid fa-plus-circle"></i> Tambah Baru
+                    <label for="cfgSiteSelect" class="block font-bold text-slate-700 text-[11px]">Pilih Site Lokasi Terdaftar</label>
+                    <button type="button" onclick="openAddSiteModal()" class="text-[11px] font-bold text-emerald-700 hover:text-emerald-800 flex items-center gap-1 transition-colors" title="Tambah site baru">
+                      <i class="fa-solid fa-plus-circle" aria-hidden="true"></i>
+                      <span>Tambah Baru</span>
                     </button>
                   </div>
-                  <select class="w-full p-2.5 bg-slate-50 border border-slate-200 rounded-2xl font-bold text-slate-800 focus:outline-none focus:border-indigo-600" id="cfgSiteSelect" onchange="handleSelectSiteToConfig(this.value)"></select>
+                  <select class="w-full h-10 px-3 bg-white border border-slate-200 rounded-xl font-bold text-slate-800 focus:outline-none focus:border-indigo-600" id="cfgSiteSelect" onchange="handleSelectSiteToConfig(this.value)"></select>
                 </div>
                 <div>
-                  <label class="block font-bold text-slate-600 mb-1">Radius Absen (Meter)</label>
-                  <div class="flex items-center gap-2">
-                    <input class="w-full accent-indigo-600" id="cfgSiteRadius" max="2000" min="50" oninput="updateSiteRadiusPreview(this.value)" step="50" type="range" value="250" />
-                    <span class="font-black text-indigo-600 w-16 text-right" id="cfgSiteRadiusLabel">250 m</span>
+                  <div class="flex items-center justify-between mb-1">
+                    <label for="cfgSiteRadius" class="block font-bold text-slate-700 text-[11px]">Radius Absen (Meter)</label>
+                    <span class="font-black text-indigo-700 bg-indigo-50 border border-indigo-200/70 px-2 py-0.5 rounded-full text-[11px] tabular-nums" id="cfgSiteRadiusLabel">250 m</span>
+                  </div>
+                  <div class="h-10 px-3 bg-white border border-slate-200 rounded-xl flex items-center">
+                    <input class="w-full accent-indigo-600 cursor-pointer" id="cfgSiteRadius" max="2000" min="50" oninput="updateSiteRadiusPreview(this.value)" step="50" type="range" value="250" />
                   </div>
                 </div>
                 <div>
-                  <label class="block font-bold text-slate-600 mb-1">Latitude</label>
-                  <input class="w-full p-2.5 bg-slate-50 border border-slate-200 rounded-2xl font-mono text-[11px] focus:outline-none focus:border-indigo-600" id="cfgSiteLat" oninput="handleManualCoordsInput(event)" placeholder="-3.750900" type="text" value="-5.147665" />
+                  <label for="cfgSiteLat" class="block font-bold text-slate-700 mb-1 text-[11px]">Latitude</label>
+                  <input class="w-full h-10 px-3 bg-white border border-slate-200 rounded-xl font-mono text-xs text-slate-800 tabular-nums focus:outline-none focus:border-indigo-600" id="cfgSiteLat" oninput="handleManualCoordsInput(event)" placeholder="-3.750900" type="text" value="-5.147665" />
                 </div>
                 <div>
-                  <label class="block font-bold text-slate-600 mb-1">Longitude</label>
-                  <input class="w-full p-2.5 bg-slate-50 border border-slate-200 rounded-2xl font-mono text-[11px] focus:outline-none focus:border-indigo-600" id="cfgSiteLng" oninput="handleManualCoordsInput(event)" placeholder="115.451800" type="text" value="119.432731" />
+                  <label for="cfgSiteLng" class="block font-bold text-slate-700 mb-1 text-[11px]">Longitude</label>
+                  <input class="w-full h-10 px-3 bg-white border border-slate-200 rounded-xl font-mono text-xs text-slate-800 tabular-nums focus:outline-none focus:border-indigo-600" id="cfgSiteLng" oninput="handleManualCoordsInput(event)" placeholder="115.451800" type="text" value="119.432731" />
                 </div>
               </div>
+
               <div class="pt-2.5 flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-2.5 border-t border-slate-100">
                 <div class="flex flex-wrap items-center gap-2 w-full sm:w-auto">
-                  <button class="flex-1 sm:flex-none px-3.5 py-2 bg-emerald-50 hover:bg-emerald-100 text-emerald-700 font-bold text-xs rounded-full transition active:scale-95 border border-emerald-200/80 flex items-center justify-center gap-1.5 shadow-2xs" onclick="openAddSiteModal()" type="button" title="Tambah site baru">
-                    <i class="fa-solid fa-plus-circle"></i> + Titik Baru
+                  <button class="flex-1 sm:flex-none px-3.5 h-9 bg-emerald-50 hover:bg-emerald-100 text-emerald-700 font-bold text-xs rounded-full transition-colors border border-emerald-200/80 flex items-center justify-center gap-1.5" onclick="openAddSiteModal()" type="button" title="Tambah site baru">
+                    <i class="fa-solid fa-plus-circle" aria-hidden="true"></i>
+                    <span>+ Titik Baru</span>
                   </button>
-                  <button class="flex-1 sm:flex-none px-3.5 py-2 bg-amber-50 hover:bg-amber-100 text-amber-700 font-bold text-xs rounded-full transition active:scale-95 border border-amber-200/80 flex items-center justify-center gap-1.5 shadow-2xs" onclick="openEditSiteModalFromSelect()" type="button" title="Ubah nama titik site yang dipilih">
-                    <i class="fa-solid fa-pen-to-square"></i> Edit Nama
+                  <button class="flex-1 sm:flex-none px-3.5 h-9 bg-amber-50 hover:bg-amber-100 text-amber-800 font-bold text-xs rounded-full transition-colors border border-amber-200/80 flex items-center justify-center gap-1.5" onclick="openEditSiteModalFromSelect()" type="button" title="Ubah nama titik site yang dipilih">
+                    <i class="fa-solid fa-pen-to-square" aria-hidden="true"></i>
+                    <span>Edit Nama</span>
                   </button>
-                  <button class="flex-1 sm:flex-none px-3.5 py-2 bg-rose-50 hover:bg-rose-100 text-rose-700 font-bold text-xs rounded-full transition active:scale-95 border border-rose-200/80 flex items-center justify-center gap-1.5 shadow-2xs" onclick="confirmDeleteSiteFromSelect()" type="button" title="Hapus titik site yang dipilih">
-                    <i class="fa-solid fa-trash-can"></i> Hapus Site
+                  <button class="flex-1 sm:flex-none px-3.5 h-9 bg-rose-50 hover:bg-rose-100 text-rose-700 font-bold text-xs rounded-full transition-colors border border-rose-200/80 flex items-center justify-center gap-1.5" onclick="confirmDeleteSiteFromSelect()" type="button" title="Hapus titik site yang dipilih">
+                    <i class="fa-solid fa-trash-can" aria-hidden="true"></i>
+                    <span>Hapus Site</span>
                   </button>
                 </div>
-                <button class="w-full sm:w-auto pill-btn-primary px-5 py-2.5 font-bold text-xs shadow-md transition-all active:scale-95 flex items-center justify-center gap-1.5" onclick="saveSiteConfigCalibration()" type="button">
-                  <i class="fa-solid fa-floppy-disk"></i> Simpan Kalibrasi Site Ini
+                <button class="w-full sm:w-auto pill-btn-primary px-5 py-2.5 font-bold text-xs shadow-md flex items-center justify-center gap-1.5" onclick="saveSiteConfigCalibration()" type="button">
+                  <i class="fa-solid fa-floppy-disk" aria-hidden="true"></i>
+                  <span>Simpan Kalibrasi Site Ini</span>
                 </button>
               </div>
 
               <!-- DAFTAR RINGKASAN SEMUA TITIK SITE TERDAFTAR -->
-              <div class="pt-3 border-t border-slate-100 space-y-2">
-                <div class="flex items-center justify-between text-xs">
-                  <span class="font-extrabold text-slate-700 flex items-center gap-1.5">
-                    <i class="fa-solid fa-list-check text-indigo-600"></i> Daftar Titik Site Terdaftar (<span id="siteCountBadge">0</span>)
+              <div class="pt-3 border-t border-slate-100 space-y-2.5">
+                <div class="flex items-center justify-between text-xs gap-2">
+                  <span class="font-extrabold text-slate-800 flex items-center gap-1.5">
+                    <i class="fa-solid fa-list-check text-indigo-600" aria-hidden="true"></i>
+                    <span>Daftar Titik Site Terdaftar (<span id="siteCountBadge" class="tabular-nums">0</span>)</span>
                   </span>
-                  <span class="text-[10px] text-slate-400">Klik salah satu untuk fokus di peta</span>
+                  <span class="text-[11px] text-slate-500">Klik salah satu untuk fokus di peta</span>
                 </div>
-                <div class="grid grid-cols-1 sm:grid-cols-2 gap-2 max-h-48 overflow-y-auto pr-1" id="siteQuickListContainer"></div>
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 max-h-52 overflow-y-auto pr-1" id="siteQuickListContainer"></div>
               </div>
             </div>
 
-            <div class="lg:col-span-5 neo-card rounded-3xl p-6 border border-slate-200/60 shadow-sm space-y-4">
-              <div class="inline-flex items-center gap-1.5 px-3 py-1 bg-indigo-50 text-indigo-700 text-[10px] font-extrabold rounded-full border border-indigo-100 shadow-xs">
-                <i class="fa-solid fa-clock text-[9px]"></i> FORMAT 24 JAM MURNI (HH:mm)
-              </div>
-              <h3 class="text-base font-black text-slate-800">Pengaturan Jam Kerja Shift (WITA 24h)</h3>
-
-              <form class="space-y-3.5 text-xs" onsubmit="saveWorkHoursSettings(event)">
-                <!-- SHIFT SIANG -->
-                <div class="p-4 bg-amber-50/80 rounded-2xl border border-amber-200/80 space-y-2.5 shadow-xs">
-                  <div class="flex items-center justify-between">
-                    <span class="font-black text-amber-800 text-xs flex items-center gap-1.5">
-                      <i class="fa-solid fa-sun text-amber-500"></i> Jam Shift Siang
-                    </span>
-                    <span class="text-[10px] text-amber-700 font-extrabold bg-amber-100 px-2.5 py-0.5 rounded-full">Siang</span>
+            <div class="lg:col-span-5 neo-card rounded-3xl p-5 sm:p-6 border border-slate-200/70 shadow-sm space-y-4">
+              <div class="flex items-start justify-between gap-3 pb-3 border-b border-slate-100">
+                <div class="space-y-1">
+                  <div class="inline-flex items-center gap-1.5 px-2.5 py-1 bg-indigo-50 text-indigo-700 text-[10px] font-extrabold rounded-full border border-indigo-200/70 tracking-wide">
+                    <i class="fa-solid fa-clock text-[9px]" aria-hidden="true"></i>
+                    <span>FORMAT 24 JAM MURNI (HH:mm)</span>
                   </div>
-                  <div class="grid grid-cols-2 gap-2.5">
+                  <h3 class="text-base font-black text-slate-800 leading-snug">Pengaturan Jam Kerja Shift (WITA 24h)</h3>
+                  <p class="text-[11px] text-slate-500 leading-relaxed">Atur jadwal masuk, pulang, serta batas waktu toleransi presensi secara langsung.</p>
+                </div>
+              </div>
+
+              <form class="space-y-4 text-xs" onsubmit="saveWorkHoursSettings(event)">
+                <!-- SHIFT SIANG -->
+                <div class="p-4 bg-gradient-to-br from-amber-50/90 to-orange-50/40 rounded-2xl border border-amber-200/80 space-y-3 transition-shadow duration-200 hover:shadow-sm">
+                  <div class="flex items-center justify-between gap-2">
+                    <span class="font-black text-amber-900 text-xs flex items-center gap-2">
+                      <span class="w-6 h-6 rounded-lg bg-amber-100 text-amber-600 inline-flex items-center justify-center shrink-0">
+                        <i class="fa-solid fa-sun text-[11px]" aria-hidden="true"></i>
+                      </span>
+                      <span>Jam Shift Siang</span>
+                    </span>
+                    <div class="flex items-center gap-1.5">
+                      <span id="shiftSiangDurationBadge" class="text-[10px] text-amber-800/90 font-bold bg-white/80 border border-amber-200/80 px-2 py-0.5 rounded-full tabular-nums">9j 00m</span>
+                      <span class="text-[10px] text-amber-800 font-extrabold bg-amber-100 px-2.5 py-0.5 rounded-full">Siang</span>
+                    </div>
+                  </div>
+                  <div class="grid grid-cols-2 gap-3">
                     <div>
-                      <label class="block font-bold text-slate-600 mb-1 text-[11px]">Jam Masuk Siang (24h)</label>
-                      <input class="w-full p-2.5 bg-white border border-amber-200 rounded-xl font-bold text-center text-sm shadow-inner" id="setJamMasukSiang" maxlength="5" pattern="^([01][0-9]|2[0-3]):[0-5][0-9]$" placeholder="08:00" required="" type="text" />
-                      <span class="text-[9px] text-slate-400 block mt-0.5">Contoh: 08:00</span>
+                      <label for="setJamMasukSiang" class="block font-bold text-slate-700 mb-1 text-[11px]">Jam Masuk Siang (24h)</label>
+                      <input class="w-full h-10 px-3 bg-white border border-amber-200/90 rounded-xl font-extrabold text-slate-800 text-center text-sm tabular-nums tracking-wider shadow-inner transition-colors focus:outline-none focus:ring-2 focus:ring-amber-400/50 focus:border-amber-500" id="setJamMasukSiang" maxlength="5" pattern="^([01][0-9]|2[0-3]):[0-5][0-9]$" placeholder="08:00" required="" type="text" inputmode="numeric" oninput="updateWorkHoursTolerancePreview()" onblur="normalizeWorkTimeInput(this)" />
+                      <span class="text-[10px] text-slate-500 block mt-1">Contoh: 08:00</span>
                     </div>
                     <div>
-                      <label class="block font-bold text-slate-600 mb-1 text-[11px]">Jam Pulang Siang (24h)</label>
-                      <input class="w-full p-2.5 bg-white border border-amber-200 rounded-xl font-bold text-center text-sm shadow-inner" id="setJamPulangSiang" maxlength="5" pattern="^([01][0-9]|2[0-3]):[0-5][0-9]$" placeholder="17:00" required="" type="text" />
-                      <span class="text-[9px] text-slate-400 block mt-0.5">Contoh: 17:00</span>
+                      <label for="setJamPulangSiang" class="block font-bold text-slate-700 mb-1 text-[11px]">Jam Pulang Siang (24h)</label>
+                      <input class="w-full h-10 px-3 bg-white border border-amber-200/90 rounded-xl font-extrabold text-slate-800 text-center text-sm tabular-nums tracking-wider shadow-inner transition-colors focus:outline-none focus:ring-2 focus:ring-amber-400/50 focus:border-amber-500" id="setJamPulangSiang" maxlength="5" pattern="^([01][0-9]|2[0-3]):[0-5][0-9]$" placeholder="17:00" required="" type="text" inputmode="numeric" oninput="updateWorkHoursTolerancePreview()" onblur="normalizeWorkTimeInput(this)" />
+                      <span class="text-[10px] text-slate-500 block mt-1">Contoh: 17:00</span>
                     </div>
+                  </div>
+                  <div id="shiftSiangEffectiveNote" class="px-3 py-1.5 rounded-xl bg-white/75 border border-amber-200/60 text-[10px] font-semibold text-amber-900/90 flex items-center justify-between gap-2 tabular-nums">
+                    <span><i class="fa-solid fa-circle-check text-emerald-600 mr-1" aria-hidden="true"></i>Masuk s/d <strong id="prevSiangMasukMax">08:15</strong></span>
+                    <span class="text-amber-300">|</span>
+                    <span><i class="fa-solid fa-door-open text-amber-600 mr-1" aria-hidden="true"></i>Pulang mulai <strong id="prevSiangPulangMin">16:45</strong></span>
                   </div>
                 </div>
 
                 <!-- SHIFT MALAM -->
-                <div class="p-4 bg-indigo-50/80 rounded-2xl border border-indigo-200/80 space-y-2.5 shadow-xs">
-                  <div class="flex items-center justify-between">
-                    <span class="font-black text-indigo-900 text-xs flex items-center gap-1.5">
-                      <i class="fa-solid fa-moon text-indigo-500"></i> Jam Shift Malam
+                <div class="p-4 bg-gradient-to-br from-indigo-50/90 to-slate-50/60 rounded-2xl border border-indigo-200/80 space-y-3 transition-shadow duration-200 hover:shadow-sm">
+                  <div class="flex items-center justify-between gap-2">
+                    <span class="font-black text-indigo-950 text-xs flex items-center gap-2">
+                      <span class="w-6 h-6 rounded-lg bg-indigo-100 text-indigo-600 inline-flex items-center justify-center shrink-0">
+                        <i class="fa-solid fa-moon text-[11px]" aria-hidden="true"></i>
+                      </span>
+                      <span>Jam Shift Malam</span>
                     </span>
-                    <span class="text-[10px] text-indigo-700 font-extrabold bg-indigo-100 px-2.5 py-0.5 rounded-full">Malam</span>
-                  </div>
-                  <div class="grid grid-cols-2 gap-2.5">
-                    <div>
-                      <label class="block font-bold text-slate-600 mb-1 text-[11px]">Jam Masuk Malam (24h)</label>
-                      <input class="w-full p-2.5 bg-white border border-indigo-200 rounded-xl font-bold text-center text-sm shadow-inner" id="setJamMasukMalam" maxlength="5" pattern="^([01][0-9]|2[0-3]):[0-5][0-9]$" placeholder="20:00" required="" type="text" />
-                      <span class="text-[9px] text-slate-400 block mt-0.5">Contoh: 20:00</span>
-                    </div>
-                    <div>
-                      <label class="block font-bold text-slate-600 mb-1 text-[11px]">Jam Pulang Malam (24h)</label>
-                      <input class="w-full p-2.5 bg-white border border-indigo-200 rounded-xl font-bold text-center text-sm shadow-inner" id="setJamPulangMalam" maxlength="5" pattern="^([01][0-9]|2[0-3]):[0-5][0-9]$" placeholder="05:00" required="" type="text" />
-                      <span class="text-[9px] text-slate-400 block mt-0.5">Contoh: 05:00</span>
+                    <div class="flex items-center gap-1.5">
+                      <span id="shiftMalamDurationBadge" class="text-[10px] text-indigo-800/90 font-bold bg-white/80 border border-indigo-200/80 px-2 py-0.5 rounded-full tabular-nums">9j 00m</span>
+                      <span class="text-[10px] text-indigo-800 font-extrabold bg-indigo-100 px-2.5 py-0.5 rounded-full">Malam</span>
                     </div>
                   </div>
+                  <div class="grid grid-cols-2 gap-3">
+                    <div>
+                      <label for="setJamMasukMalam" class="block font-bold text-slate-700 mb-1 text-[11px]">Jam Masuk Malam (24h)</label>
+                      <input class="w-full h-10 px-3 bg-white border border-indigo-200/90 rounded-xl font-extrabold text-slate-800 text-center text-sm tabular-nums tracking-wider shadow-inner transition-colors focus:outline-none focus:ring-2 focus:ring-indigo-400/50 focus:border-indigo-500" id="setJamMasukMalam" maxlength="5" pattern="^([01][0-9]|2[0-3]):[0-5][0-9]$" placeholder="20:00" required="" type="text" inputmode="numeric" oninput="updateWorkHoursTolerancePreview()" onblur="normalizeWorkTimeInput(this)" />
+                      <span class="text-[10px] text-slate-500 block mt-1">Contoh: 20:00</span>
+                    </div>
+                    <div>
+                      <label for="setJamPulangMalam" class="block font-bold text-slate-700 mb-1 text-[11px]">Jam Pulang Malam (24h)</label>
+                      <input class="w-full h-10 px-3 bg-white border border-indigo-200/90 rounded-xl font-extrabold text-slate-800 text-center text-sm tabular-nums tracking-wider shadow-inner transition-colors focus:outline-none focus:ring-2 focus:ring-indigo-400/50 focus:border-indigo-500" id="setJamPulangMalam" maxlength="5" pattern="^([01][0-9]|2[0-3]):[0-5][0-9]$" placeholder="05:00" required="" type="text" inputmode="numeric" oninput="updateWorkHoursTolerancePreview()" onblur="normalizeWorkTimeInput(this)" />
+                      <span class="text-[10px] text-slate-500 block mt-1">Contoh: 05:00</span>
+                    </div>
+                  </div>
+                  <div id="shiftMalamEffectiveNote" class="px-3 py-1.5 rounded-xl bg-white/75 border border-indigo-200/60 text-[10px] font-semibold text-indigo-950/90 flex items-center justify-between gap-2 tabular-nums">
+                    <span><i class="fa-solid fa-circle-check text-emerald-600 mr-1" aria-hidden="true"></i>Masuk s/d <strong id="prevMalamMasukMax">20:15</strong></span>
+                    <span class="text-indigo-200">|</span>
+                    <span><i class="fa-solid fa-door-open text-indigo-600 mr-1" aria-hidden="true"></i>Pulang mulai <strong id="prevMalamPulangMin">04:45</strong></span>
+                  </div>
+                </div>
+
+                <!-- TOLERANSI JAM MASUK & PULANG (EDIT LANGSUNG) -->
+                <div class="p-4 bg-gradient-to-br from-emerald-50/85 to-teal-50/40 rounded-2xl border border-emerald-200/80 space-y-3 transition-shadow duration-200 hover:shadow-sm">
+                  <div class="flex items-center justify-between gap-2">
+                    <span class="font-black text-emerald-950 text-xs flex items-center gap-2">
+                      <span class="w-6 h-6 rounded-lg bg-emerald-100 text-emerald-700 inline-flex items-center justify-center shrink-0">
+                        <i class="fa-solid fa-stopwatch text-[11px]" aria-hidden="true"></i>
+                      </span>
+                      <span>Waktu Toleransi Jam Kerja</span>
+                    </span>
+                    <span class="text-[10px] text-emerald-800 font-extrabold bg-emerald-100 px-2.5 py-0.5 rounded-full border border-emerald-200/70">Edit Langsung</span>
+                  </div>
+
+                  <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                    <!-- Toleransi Jam Masuk -->
+                    <div class="p-3 bg-white/90 rounded-xl border border-emerald-200/70 space-y-2">
+                      <div class="flex items-center justify-between gap-1">
+                        <label for="setToleransiMasuk" class="font-bold text-slate-700 text-[11px] flex items-center gap-1.5">
+                          <i class="fa-solid fa-right-to-bracket text-emerald-600 text-[10px]" aria-hidden="true"></i>
+                          <span>Toleransi Jam Masuk</span>
+                        </label>
+                        <span class="text-[10px] font-bold text-emerald-700 bg-emerald-50 px-1.5 py-0.5 rounded-md tabular-nums" id="badgeTolMasuk">+15 mnt</span>
+                      </div>
+                      <div class="flex items-center h-10 bg-slate-50 border border-slate-200 rounded-xl overflow-hidden transition-colors focus-within:bg-white focus-within:border-emerald-500 focus-within:ring-2 focus-within:ring-emerald-400/40">
+                        <button type="button" onclick="adjustToleranceMinutes('setToleransiMasuk', -5)" aria-label="Kurangi 5 menit toleransi masuk" class="no-press-scale w-9 h-full flex items-center justify-center text-slate-600 hover:bg-emerald-50 hover:text-emerald-700 transition-colors border-r border-slate-200/80 shrink-0 font-bold">
+                          <i class="fa-solid fa-minus text-[10px]" aria-hidden="true"></i>
+                        </button>
+                        <input class="tol-stepper-input w-full h-full px-2 bg-transparent text-center font-black text-sm text-slate-800 tabular-nums focus:outline-none" id="setToleransiMasuk" type="number" min="0" max="180" step="1" value="15" inputmode="numeric" required="" oninput="updateWorkHoursTolerancePreview()" onblur="normalizeToleranceInput(this)" />
+                        <span class="pr-2 text-[10px] font-bold text-slate-500 select-none shrink-0">mnt</span>
+                        <button type="button" onclick="adjustToleranceMinutes('setToleransiMasuk', 5)" aria-label="Tambah 5 menit toleransi masuk" class="no-press-scale w-9 h-full flex items-center justify-center text-slate-600 hover:bg-emerald-50 hover:text-emerald-700 transition-colors border-l border-slate-200/80 shrink-0 font-bold">
+                          <i class="fa-solid fa-plus text-[10px]" aria-hidden="true"></i>
+                        </button>
+                      </div>
+                      <div class="flex items-center gap-1 flex-wrap" data-tol-presets="setToleransiMasuk">
+                        <button type="button" data-val="0" onclick="setTolerancePreset('setToleransiMasuk', 0)" class="px-2 py-0.5 rounded-lg text-[10px] font-bold border border-slate-200 bg-white text-slate-600 hover:border-emerald-300 hover:text-emerald-700 transition-colors">0m</button>
+                        <button type="button" data-val="5" onclick="setTolerancePreset('setToleransiMasuk', 5)" class="px-2 py-0.5 rounded-lg text-[10px] font-bold border border-slate-200 bg-white text-slate-600 hover:border-emerald-300 hover:text-emerald-700 transition-colors">5m</button>
+                        <button type="button" data-val="10" onclick="setTolerancePreset('setToleransiMasuk', 10)" class="px-2 py-0.5 rounded-lg text-[10px] font-bold border border-slate-200 bg-white text-slate-600 hover:border-emerald-300 hover:text-emerald-700 transition-colors">10m</button>
+                        <button type="button" data-val="15" onclick="setTolerancePreset('setToleransiMasuk', 15)" class="px-2 py-0.5 rounded-lg text-[10px] font-bold border border-emerald-500 bg-emerald-600 text-white transition-colors">15m</button>
+                        <button type="button" data-val="30" onclick="setTolerancePreset('setToleransiMasuk', 30)" class="px-2 py-0.5 rounded-lg text-[10px] font-bold border border-slate-200 bg-white text-slate-600 hover:border-emerald-300 hover:text-emerald-700 transition-colors">30m</button>
+                      </div>
+                      <p class="text-[10px] text-slate-500 leading-snug">Batas tepat waktu sebelum status menjadi <strong>Terlambat</strong>.</p>
+                    </div>
+
+                    <!-- Toleransi Jam Pulang -->
+                    <div class="p-3 bg-white/90 rounded-xl border border-teal-200/70 space-y-2">
+                      <div class="flex items-center justify-between gap-1">
+                        <label for="setToleransiPulang" class="font-bold text-slate-700 text-[11px] flex items-center gap-1.5">
+                          <i class="fa-solid fa-right-from-bracket text-teal-600 text-[10px]" aria-hidden="true"></i>
+                          <span>Toleransi Jam Pulang</span>
+                        </label>
+                        <span class="text-[10px] font-bold text-teal-700 bg-teal-50 px-1.5 py-0.5 rounded-md tabular-nums" id="badgeTolPulang">-15 mnt</span>
+                      </div>
+                      <div class="flex items-center h-10 bg-slate-50 border border-slate-200 rounded-xl overflow-hidden transition-colors focus-within:bg-white focus-within:border-teal-500 focus-within:ring-2 focus-within:ring-teal-400/40">
+                        <button type="button" onclick="adjustToleranceMinutes('setToleransiPulang', -5)" aria-label="Kurangi 5 menit toleransi pulang" class="no-press-scale w-9 h-full flex items-center justify-center text-slate-600 hover:bg-teal-50 hover:text-teal-700 transition-colors border-r border-slate-200/80 shrink-0 font-bold">
+                          <i class="fa-solid fa-minus text-[10px]" aria-hidden="true"></i>
+                        </button>
+                        <input class="tol-stepper-input w-full h-full px-2 bg-transparent text-center font-black text-sm text-slate-800 tabular-nums focus:outline-none" id="setToleransiPulang" type="number" min="0" max="180" step="1" value="15" inputmode="numeric" required="" oninput="updateWorkHoursTolerancePreview()" onblur="normalizeToleranceInput(this)" />
+                        <span class="pr-2 text-[10px] font-bold text-slate-500 select-none shrink-0">mnt</span>
+                        <button type="button" onclick="adjustToleranceMinutes('setToleransiPulang', 5)" aria-label="Tambah 5 menit toleransi pulang" class="no-press-scale w-9 h-full flex items-center justify-center text-slate-600 hover:bg-teal-50 hover:text-teal-700 transition-colors border-l border-slate-200/80 shrink-0 font-bold">
+                          <i class="fa-solid fa-plus text-[10px]" aria-hidden="true"></i>
+                        </button>
+                      </div>
+                      <div class="flex items-center gap-1 flex-wrap" data-tol-presets="setToleransiPulang">
+                        <button type="button" data-val="0" onclick="setTolerancePreset('setToleransiPulang', 0)" class="px-2 py-0.5 rounded-lg text-[10px] font-bold border border-slate-200 bg-white text-slate-600 hover:border-teal-300 hover:text-teal-700 transition-colors">0m</button>
+                        <button type="button" data-val="5" onclick="setTolerancePreset('setToleransiPulang', 5)" class="px-2 py-0.5 rounded-lg text-[10px] font-bold border border-slate-200 bg-white text-slate-600 hover:border-teal-300 hover:text-teal-700 transition-colors">5m</button>
+                        <button type="button" data-val="10" onclick="setTolerancePreset('setToleransiPulang', 10)" class="px-2 py-0.5 rounded-lg text-[10px] font-bold border border-slate-200 bg-white text-slate-600 hover:border-teal-300 hover:text-teal-700 transition-colors">10m</button>
+                        <button type="button" data-val="15" onclick="setTolerancePreset('setToleransiPulang', 15)" class="px-2 py-0.5 rounded-lg text-[10px] font-bold border border-teal-500 bg-teal-600 text-white transition-colors">15m</button>
+                        <button type="button" data-val="30" onclick="setTolerancePreset('setToleransiPulang', 30)" class="px-2 py-0.5 rounded-lg text-[10px] font-bold border border-slate-200 bg-white text-slate-600 hover:border-teal-300 hover:text-teal-700 transition-colors">30m</button>
+                      </div>
+                      <p class="text-[10px] text-slate-500 leading-snug">Kelonggaran waktu absen pulang sebelum jam pulang resmi.</p>
+                    </div>
+                  </div>
+
+                  <p id="workHoursInlineError" class="hidden px-3 py-2 rounded-xl bg-rose-50 border border-rose-200 text-rose-700 text-[11px] font-bold flex items-center gap-1.5" role="alert"></p>
                 </div>
 
                 <!-- Hidden inputs untuk kompatibilitas -->
                 <input id="setJamMasuk" type="hidden" />
                 <input id="setJamPulang" type="hidden" />
 
-                <div class="grid grid-cols-2 gap-3">
-                  <div>
-                    <label class="block font-bold text-slate-600 mb-1">Tunjangan Hadir/Hari (Rp)</label>
-                    <input class="w-full p-2.5 bg-slate-50 border border-slate-200 rounded-2xl" id="setTunjanganHarian" type="number" />
-                  </div>
-                  <div>
-                    <label class="block font-bold text-slate-600 mb-1">Tarif Lembur/Jam (Rp)</label>
-                    <input class="w-full p-2.5 bg-slate-50 border border-slate-200 rounded-2xl" id="setTarifLembur" type="number" />
+                <!-- TUNJANGAN & TARIF LEMBUR -->
+                <div class="p-3.5 bg-slate-50/80 rounded-2xl border border-slate-200/75">
+                  <div class="grid grid-cols-2 gap-3">
+                    <div>
+                      <label for="setTunjanganHarian" class="block font-bold text-slate-700 mb-1 text-[11px]">Tunjangan Hadir/Hari (Rp)</label>
+                      <input class="w-full h-10 px-3 bg-white border border-slate-200 rounded-xl font-bold text-slate-800 tabular-nums transition-colors focus:outline-none focus:ring-2 focus:ring-indigo-400/40 focus:border-indigo-500" id="setTunjanganHarian" type="number" min="0" />
+                    </div>
+                    <div>
+                      <label for="setTarifLembur" class="block font-bold text-slate-700 mb-1 text-[11px]">Tarif Lembur/Jam (Rp)</label>
+                      <input class="w-full h-10 px-3 bg-white border border-slate-200 rounded-xl font-bold text-slate-800 tabular-nums transition-colors focus:outline-none focus:ring-2 focus:ring-indigo-400/40 focus:border-indigo-500" id="setTarifLembur" type="number" min="0" />
+                    </div>
                   </div>
                 </div>
 
-                <div class="pt-3 border-t border-slate-100">
-                  <h4 class="font-extrabold text-slate-800 mb-1.5 flex items-center gap-1.5 text-emerald-700">
-                    <i class="fa-brands fa-whatsapp text-sm"></i> Integrasi WhatsApp Gateway
+                <!-- INTEGRASI WHATSAPP GATEWAY -->
+                <div class="p-3.5 bg-slate-50/80 rounded-2xl border border-slate-200/75 space-y-2.5">
+                  <h4 class="font-extrabold text-emerald-800 flex items-center gap-2 text-xs">
+                    <i class="fa-brands fa-whatsapp text-sm text-emerald-600" aria-hidden="true"></i>
+                    <span>Integrasi WhatsApp Gateway</span>
                   </h4>
-                  <div class="space-y-2">
+                  <div class="space-y-2.5">
                     <div>
-                      <label class="block font-bold text-slate-600 mb-0.5 text-[11px]">Device ID Whacenter</label>
-                      <input class="w-full p-2.5 bg-slate-50 border border-slate-200 rounded-2xl font-mono text-[11px]" id="setWaDeviceId" type="text" />
+                      <label for="setWaDeviceId" class="block font-bold text-slate-700 mb-1 text-[11px]">Device ID Whacenter</label>
+                      <input class="w-full h-10 px-3 bg-white border border-slate-200 rounded-xl font-mono text-[11px] text-slate-800 transition-colors focus:outline-none focus:ring-2 focus:ring-emerald-400/40 focus:border-emerald-500" id="setWaDeviceId" type="text" />
                     </div>
                     <div>
-                      <label class="block font-bold text-slate-600 mb-0.5 text-[11px]">Nomor WA Admin Notifikasi</label>
-                      <input class="w-full p-2.5 bg-slate-50 border border-slate-200 rounded-2xl text-xs" id="setWaAdminPhone" type="text" />
+                      <label for="setWaAdminPhone" class="block font-bold text-slate-700 mb-1 text-[11px]">Nomor WA Admin Notifikasi</label>
+                      <input class="w-full h-10 px-3 bg-white border border-slate-200 rounded-xl text-xs font-medium text-slate-800 transition-colors focus:outline-none focus:ring-2 focus:ring-emerald-400/40 focus:border-emerald-500" id="setWaAdminPhone" type="tel" />
                     </div>
                   </div>
                 </div>
 
                 <!-- TAUTAN EKSTERNAL SLIP GAJI & WHATSAPP RESMI -->
-                <div class="pt-3 border-t border-slate-100">
-                  <h4 class="font-extrabold text-slate-800 mb-1.5 flex items-center gap-1.5 text-indigo-700">
-                    <i class="fa-solid fa-link text-sm"></i> Tautan Eksternal (Slip Gaji &amp; WhatsApp Resmi)
+                <div class="p-3.5 bg-slate-50/80 rounded-2xl border border-slate-200/75 space-y-2.5">
+                  <h4 class="font-extrabold text-indigo-800 flex items-center gap-2 text-xs">
+                    <i class="fa-solid fa-link text-xs text-indigo-600" aria-hidden="true"></i>
+                    <span>Tautan Eksternal (Slip Gaji &amp; WhatsApp Resmi)</span>
                   </h4>
-                  <div class="space-y-2">
+                  <div class="space-y-2.5">
                     <div>
-                      <label class="block font-bold text-slate-600 mb-0.5 text-[11px]">Link Aplikasi Slip Gaji</label>
-                      <input class="w-full p-2.5 bg-slate-50 border border-slate-200 rounded-2xl text-xs font-medium" id="setLinkSlipGaji" placeholder="https://..." type="url" />
-                      <span class="text-[9px] text-slate-400 block mt-0.5">Link aplikasi payroll / spreadsheet slip gaji yang dibuka saat personil mengklik menu Slip Gaji.</span>
+                      <label for="setLinkSlipGaji" class="block font-bold text-slate-700 mb-1 text-[11px]">Link Aplikasi Slip Gaji</label>
+                      <input class="w-full h-10 px-3 bg-white border border-slate-200 rounded-xl text-xs font-medium text-slate-800 transition-colors focus:outline-none focus:ring-2 focus:ring-indigo-400/40 focus:border-indigo-500" id="setLinkSlipGaji" placeholder="https://..." type="url" />
+                      <span class="text-[10px] text-slate-500 block mt-1">Link aplikasi payroll / spreadsheet slip gaji yang dibuka saat personil mengklik menu Slip Gaji.</span>
                     </div>
                     <div>
-                      <label class="block font-bold text-slate-600 mb-0.5 text-[11px]">Link WhatsApp (Grup / Admin)</label>
-                      <input class="w-full p-2.5 bg-slate-50 border border-slate-200 rounded-2xl text-xs font-medium" id="setLinkWhatsApp" placeholder="https://chat.whatsapp.com/... atau https://wa.me/..." type="url" />
-                      <span class="text-[9px] text-slate-400 block mt-0.5">Link WhatsApp grup / official support yang dikelola SuperAdmin.</span>
+                      <label for="setLinkWhatsApp" class="block font-bold text-slate-700 mb-1 text-[11px]">Link WhatsApp (Grup / Admin)</label>
+                      <input class="w-full h-10 px-3 bg-white border border-slate-200 rounded-xl text-xs font-medium text-slate-800 transition-colors focus:outline-none focus:ring-2 focus:ring-indigo-400/40 focus:border-indigo-500" id="setLinkWhatsApp" placeholder="https://chat.whatsapp.com/... atau https://wa.me/..." type="url" />
+                      <span class="text-[10px] text-slate-500 block mt-1">Link WhatsApp grup / official support yang dikelola SuperAdmin.</span>
                     </div>
                   </div>
                 </div>
 
                 <!-- PENGATURAN TAMBAH NOMOR ADMIN UNTUK PENGAJUAN KARYAWAN -->
-                <div class="pt-4 border-t border-slate-100 space-y-3">
-                  <div class="flex items-center justify-between">
-                    <h4 class="font-extrabold text-slate-800 flex items-center gap-2 text-emerald-700 text-xs sm:text-sm">
-                      <i class="fa-brands fa-whatsapp text-emerald-600 text-base"></i>
+                <div class="pt-3 border-t border-slate-200/70 space-y-3">
+                  <div class="flex items-center justify-between gap-2">
+                    <h4 class="font-extrabold text-emerald-800 flex items-center gap-2 text-xs sm:text-sm">
+                      <i class="fa-brands fa-whatsapp text-emerald-600 text-base" aria-hidden="true"></i>
                       <span>Nomor WhatsApp Admin untuk Pengajuan Karyawan</span>
                     </h4>
-                    <span class="text-[10px] font-bold bg-emerald-50 text-emerald-700 px-2 py-0.5 rounded-full border border-emerald-200">
+                    <span class="text-[10px] font-bold bg-emerald-50 text-emerald-700 px-2.5 py-0.5 rounded-full border border-emerald-200 whitespace-nowrap">
                       Multi-Admin WA
                     </span>
                   </div>
-                  <p class="text-[11px] text-slate-400">
+                  <p class="text-[11px] text-slate-500 leading-relaxed">
                     Kelola daftar nomor &amp; link WhatsApp Admin/HR. Karyawan dapat memilih nomor admin tujuan saat mengajukan izin, cuti, atau sakit.
                   </p>
 
                   <!-- Input Form Tambah Kontak Admin Baru -->
                   <div class="p-3.5 bg-slate-50/90 rounded-2xl border border-slate-200/80 space-y-2.5">
-                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
                       <div>
-                        <label class="block font-bold text-slate-600 mb-1 text-[10px] uppercase">Nama Admin / Bagian</label>
-                        <input type="text" id="newAdminWaNama" placeholder="Contoh: Admin HRD / Bu Sari" class="w-full p-2.5 bg-white border border-slate-200 rounded-xl text-xs font-medium focus:outline-none focus:border-emerald-600 shadow-2xs" />
+                        <label for="newAdminWaNama" class="block font-bold text-slate-600 mb-1 text-[10px] uppercase tracking-wide">Nama Admin / Bagian</label>
+                        <input type="text" id="newAdminWaNama" placeholder="Contoh: Admin HRD / Bu Sari" class="w-full h-10 px-3 bg-white border border-slate-200 rounded-xl text-xs font-medium focus:outline-none focus:ring-2 focus:ring-emerald-400/40 focus:border-emerald-600 shadow-2xs" />
                       </div>
                       <div>
-                        <label class="block font-bold text-slate-600 mb-1 text-[10px] uppercase">Link WhatsApp / Nomor HP</label>
-                        <input type="text" id="newAdminWaLink" placeholder="081234567890 atau https://wa.me/628..." class="w-full p-2.5 bg-white border border-slate-200 rounded-xl text-xs font-medium focus:outline-none focus:border-emerald-600 shadow-2xs" />
+                        <label for="newAdminWaLink" class="block font-bold text-slate-600 mb-1 text-[10px] uppercase tracking-wide">Link WhatsApp / Nomor HP</label>
+                        <input type="text" id="newAdminWaLink" placeholder="081234567890 atau https://wa.me/628..." class="w-full h-10 px-3 bg-white border border-slate-200 rounded-xl text-xs font-medium focus:outline-none focus:ring-2 focus:ring-emerald-400/40 focus:border-emerald-600 shadow-2xs" />
                       </div>
                     </div>
                     <div class="flex justify-end">
-                      <button type="button" onclick="handleAddAdminWaContact()" class="px-4 py-2 bg-emerald-600 hover:bg-emerald-700 text-white rounded-xl text-xs font-bold transition-all active:scale-95 shadow-md shadow-emerald-600/20 flex items-center gap-1.5">
-                        <i class="fa-solid fa-plus text-[11px]"></i>
+                      <button type="button" onclick="handleAddAdminWaContact()" class="px-4 py-2 bg-emerald-600 hover:bg-emerald-700 text-white rounded-xl text-xs font-bold transition-colors active:scale-95 shadow-md shadow-emerald-600/20 flex items-center gap-1.5">
+                        <i class="fa-solid fa-plus text-[11px]" aria-hidden="true"></i>
                         <span>Tambah Nomor Admin</span>
                       </button>
                     </div>
@@ -2533,9 +2723,9 @@
 
                   <!-- Tabel / List Nomor Admin yang Terdaftar -->
                   <div class="rounded-2xl border border-slate-200 overflow-hidden shadow-2xs">
-                    <div class="p-2.5 bg-slate-100/70 border-b border-slate-200 font-bold text-[11px] text-slate-600 flex items-center justify-between">
+                    <div class="p-2.5 bg-slate-100/80 border-b border-slate-200 font-bold text-[11px] text-slate-700 flex items-center justify-between gap-2">
                       <span>Daftar Admin Aktif (<span id="countAdminWaList">0</span>)</span>
-                      <span class="text-[10px] text-slate-400">Pilihan otomatis muncul di form izin karyawan</span>
+                      <span class="text-[10px] text-slate-500">Pilihan otomatis muncul di form izin karyawan</span>
                     </div>
                     <div class="divide-y divide-slate-100 max-h-56 overflow-y-auto bg-white" id="adminWaListContainer">
                       <!-- Dirender oleh renderAdminWaSettingsList() -->
@@ -2543,8 +2733,9 @@
                   </div>
                 </div>
 
-                <button class="w-full py-3.5 pill-btn-dark font-extrabold text-xs shadow-lg transition-all active:scale-95" type="submit">
-                  Simpan Konfigurasi Jam Shift, WhatsApp &amp; Tautan
+                <button class="w-full py-3.5 pill-btn-dark font-extrabold text-xs shadow-lg transition-all active:scale-95 flex items-center justify-center gap-2" type="submit">
+                  <i class="fa-solid fa-floppy-disk" aria-hidden="true"></i>
+                  <span>Simpan Konfigurasi Jam Shift, Toleransi &amp; Tautan</span>
                 </button>
               </form>
             </div>
@@ -4842,18 +5033,18 @@
     </div>
 
     <!-- 2.3 PANEL SAMPING KANAN (DESKTOP) -->
-    <aside class="w-80 bg-white border-l border-slate-100 flex-shrink-0 flex flex-col justify-between hidden xl:flex p-5 space-y-5 overflow-y-auto" id="rightPanel">
+    <aside class="w-80 bg-white border-l border-slate-200/80 flex-shrink-0 flex flex-col justify-between hidden xl:flex p-5 space-y-5 overflow-y-auto" id="rightPanel">
       <div>
-        <div class="flex items-center justify-between pb-4 border-b border-slate-100">
+        <div class="flex items-center justify-between pb-4 border-b border-slate-200/70">
           <div class="flex items-center gap-3 min-w-0 flex-1 mr-2">
             <img class="w-11 h-11 rounded-2xl object-cover border border-indigo-200 shadow-sm bg-white cursor-pointer hover:ring-2 hover:ring-indigo-400 transition shrink-0" id="topProfileAvatar" onclick="openModalChangeMyPhoto()" onerror="imgFallback(this)" src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA0MCA0MCI+PHJlY3Qgd2lkdGg9IjQwIiBoZWlnaHQ9IjQwIiBmaWxsPSIjQ0JENUUxIi8+PGNpcmNsZSBjeD0iMjAiIGN5PSIxNSIgcj0iNyIgZmlsbD0iIzk0QTNCOCIvPjxlbGxpcHNlIGN4PSIyMCIgY3k9IjM3IiByeD0iMTMiIHJ5PSIxMSIgZmlsbD0iIzk0QTNCOCIvPjwvc3ZnPg==" title="Klik untuk ganti foto profil" />
             <div class="min-w-0 flex-1">
               <h4 class="text-xs font-extrabold text-slate-800 truncate" id="topProfileName">-</h4>
-              <p class="text-[10px] text-slate-400 font-bold uppercase tracking-wider truncate" id="topProfileRole" title="SuperAdmin">SuperAdmin</p>
+              <p class="text-[10px] text-slate-500 font-bold uppercase tracking-wider truncate" id="topProfileRole" title="SuperAdmin">SuperAdmin</p>
             </div>
           </div>
-          <button class="w-8 h-8 rounded-full bg-slate-50 hover:bg-slate-100 flex items-center justify-center text-slate-500 transition active:scale-95 shrink-0" onclick="navigateMenu('password')">
-            <i class="fa-solid fa-gear text-xs"></i>
+          <button class="w-8 h-8 rounded-xl bg-slate-50 hover:bg-indigo-50 hover:text-indigo-700 border border-slate-200/80 flex items-center justify-center text-slate-600 transition-colors shrink-0" onclick="navigateMenu('password')" title="Pengaturan Password" aria-label="Pengaturan Password">
+            <i class="fa-solid fa-gear text-xs" aria-hidden="true"></i>
           </button>
         </div>
 
@@ -4861,33 +5052,33 @@
         <div class="pt-4">
           <div class="flex items-center justify-between mb-2.5">
             <div class="flex items-center gap-1.5">
-              <div class="w-6 h-6 rounded-lg bg-indigo-50 text-indigo-600 flex items-center justify-center text-xs">
-                <i class="fa-regular fa-calendar-days"></i>
+              <div class="w-6 h-6 rounded-lg bg-indigo-50 border border-indigo-200/70 text-indigo-600 flex items-center justify-center text-xs">
+                <i class="fa-regular fa-calendar-days" aria-hidden="true"></i>
               </div>
               <h5 class="text-xs font-black text-slate-800">Kalender Bulan</h5>
             </div>
             <!-- Navigasi Bulan Berjalan -->
             <div class="flex items-center gap-1">
-              <button type="button" onclick="changeMonthCalendar(-1)" class="w-6 h-6 rounded-lg bg-slate-50 hover:bg-slate-200 text-slate-600 flex items-center justify-center text-[10px] transition active:scale-90" title="Bulan Sebelumnya">
-                <i class="fa-solid fa-chevron-left"></i>
+              <button type="button" onclick="changeMonthCalendar(-1)" class="w-7 h-7 rounded-lg bg-slate-50 hover:bg-slate-200/80 border border-slate-200/70 text-slate-600 flex items-center justify-center text-[10px] transition-colors" title="Bulan Sebelumnya" aria-label="Bulan Sebelumnya">
+                <i class="fa-solid fa-chevron-left" aria-hidden="true"></i>
               </button>
-              <button type="button" onclick="resetMonthCalendarToToday()" class="px-2 py-0.5 rounded-lg bg-indigo-50 hover:bg-indigo-100 text-indigo-700 font-extrabold text-[10px] transition active:scale-95" id="monthlyCalendarHeader" title="Klik kembali ke Hari Ini">
+              <button type="button" onclick="resetMonthCalendarToToday()" class="px-2.5 h-7 rounded-lg bg-indigo-50 hover:bg-indigo-100 border border-indigo-200/70 text-indigo-700 font-extrabold text-[10px] transition-colors" id="monthlyCalendarHeader" title="Klik kembali ke Hari Ini">
                 Nov 2026
               </button>
-              <button type="button" onclick="changeMonthCalendar(1)" class="w-6 h-6 rounded-lg bg-slate-50 hover:bg-slate-200 text-slate-600 flex items-center justify-center text-[10px] transition active:scale-90" title="Bulan Berikutnya">
-                <i class="fa-solid fa-chevron-right"></i>
+              <button type="button" onclick="changeMonthCalendar(1)" class="w-7 h-7 rounded-lg bg-slate-50 hover:bg-slate-200/80 border border-slate-200/70 text-slate-600 flex items-center justify-center text-[10px] transition-colors" title="Bulan Berikutnya" aria-label="Bulan Berikutnya">
+                <i class="fa-solid fa-chevron-right" aria-hidden="true"></i>
               </button>
             </div>
           </div>
 
           <!-- KONTENER KALENDER BULAN LENGKAP -->
-          <div class="p-3 bg-slate-50/80 rounded-2xl border border-slate-200/60 shadow-xs">
+          <div class="p-3 bg-slate-50/90 rounded-2xl border border-slate-200/80">
             <!-- Header Hari: Sen Sel Rab Kam Jum Sab Min -->
-            <div class="grid grid-cols-7 gap-1 text-center mb-1.5 pb-1 border-b border-slate-200/60 text-[10px] font-extrabold text-slate-400">
-              <span>Sen</span><span>Sel</span><span>Rab</span><span>Kam</span><span>Jum</span><span class="text-indigo-500">Sab</span><span class="text-rose-500">Min</span>
+            <div class="grid grid-cols-7 gap-1 text-center mb-1.5 pb-1.5 border-b border-slate-200/70 text-[10px] font-extrabold text-slate-500">
+              <span>Sen</span><span>Sel</span><span>Rab</span><span>Kam</span><span>Jum</span><span class="text-indigo-600">Sab</span><span class="text-rose-600">Min</span>
             </div>
             <!-- Grid Tanggal Bulan Berjalan -->
-            <div class="grid grid-cols-7 gap-1 text-center" id="monthlyCalendarGrid"></div>
+            <div class="grid grid-cols-7 gap-1 text-center tabular-nums" id="monthlyCalendarGrid"></div>
           </div>
 
           <!-- Compatibility Element: weeklyCalendarGrid & weeklyMonthLabel tetap ada agar tidak merusak fungsi yang ada -->
@@ -4897,10 +5088,13 @@
 
         <div class="pt-5">
           <div class="flex items-center justify-between mb-3">
-            <h5 class="text-xs font-extrabold text-slate-800">Aktivitas Absen Terbaru</h5>
-            <span class="text-[10px] font-bold text-slate-400">Live WITA</span>
+            <h5 class="text-xs font-black text-slate-800">Aktivitas Absen Terbaru</h5>
+            <span class="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-full bg-emerald-50 border border-emerald-200/70 text-[10px] font-bold text-emerald-700">
+              <span class="w-1.5 h-1.5 rounded-full bg-emerald-500 pulse-live-dot" aria-hidden="true"></span>
+              <span>Live WITA</span>
+            </span>
           </div>
-          <div class="space-y-3" id="rightLiveFeedList"></div>
+          <div class="space-y-2.5" id="rightLiveFeedList"></div>
         </div>
       </div>
     </aside>
@@ -6706,6 +6900,8 @@
         Jam_Masuk_Malam_WITA: "20:00",
         Jam_Pulang_Malam_WITA: "05:00",
         Toleransi_Menit: 15,
+        Toleransi_Masuk_Menit: 15,
+        Toleransi_Pulang_Menit: 15,
         Tunjangan_Harian_Rp: 50000,
         Tarif_Lembur_Per_Jam_Rp: 25000,
         WA_Device_ID: "",
@@ -6968,7 +7164,8 @@
 
           if (payload.tipeAbsen === 'Masuk') {
             const batas = (shift === 'Malam') ? (previewDB.settings.Jam_Masuk_Malam_WITA || '20:00') : (previewDB.settings.Jam_Masuk_Siang_WITA || '08:00');
-            statusHadir = checkIsLate(nowParts.hm24, batas, shift === 'Malam') ? 'Terlambat' : 'Tepat Waktu';
+            const tolMasukPreview = previewDB.settings.Toleransi_Masuk_Menit != null ? previewDB.settings.Toleransi_Masuk_Menit : previewDB.settings.Toleransi_Menit;
+            statusHadir = checkIsLate(nowParts.hm24, batas, shift === 'Malam', tolMasukPreview) ? 'Terlambat' : 'Tepat Waktu';
           } else if (payload.tipeAbsen === 'Pulang') {
             statusHadir = 'Pulang Kerja';
             durasiJam = 8.0;
@@ -7554,6 +7751,8 @@
               Jam_Masuk_Malam_WITA: "20:00",
               Jam_Pulang_Malam_WITA: "05:00",
               Toleransi_Menit: 15,
+              Toleransi_Masuk_Menit: 15,
+              Toleransi_Pulang_Menit: 15,
               Tunjangan_Harian_Rp: 50000,
               Tarif_Lembur_Per_Jam_Rp: 25000
             };
@@ -7687,7 +7886,7 @@
           const pulangBatas = (shift === 'Malam') ? (st.jamPulangMalam || '05:00') : (st.jamPulangSiang || st.jamPulang || '17:00');
 
           if (payload.tipeAbsen === 'Masuk') {
-            statusHadir = checkIsLate(nowParts.hm24, masukBatas, shift === 'Malam') ? 'Terlambat' : 'Tepat Waktu';
+            statusHadir = checkIsLate(nowParts.hm24, masukBatas, shift === 'Malam', st.toleransiMenit) ? 'Terlambat' : 'Tepat Waktu';
           } else if (payload.tipeAbsen === 'Pulang' || payload.tipeAbsen === 'Selesai Lembur') {
             if (jamMasukTercatat) {
               const mMasuk = parseHmToMinutes(jamMasukTercatat);
@@ -8474,6 +8673,8 @@
       const pulangSiang = hm(s.Jam_Pulang_Siang_WITA) || hm(s.Jam_Pulang_WITA) || '17:00';
       const masukMalam = hm(s.Jam_Masuk_Malam_WITA) || '20:00';
       const pulangMalam = hm(s.Jam_Pulang_Malam_WITA) || '05:00';
+      const tolMasukRaw = s.Toleransi_Masuk_Menit != null ? toNum(s.Toleransi_Masuk_Menit, 15) : toNum(s.Toleransi_Menit, 15);
+      const tolPulangRaw = s.Toleransi_Pulang_Menit != null ? toNum(s.Toleransi_Pulang_Menit, 15) : 15;
       appState.settings = {
         jamMasuk: masukSiang, 
         jamPulang: pulangSiang, 
@@ -8481,7 +8682,8 @@
         jamPulangSiang: pulangSiang,
         jamMasukMalam: masukMalam,
         jamPulangMalam: pulangMalam,
-        toleransiMenit: toNum(s.Toleransi_Menit, 15),
+        toleransiMenit: Math.max(0, Math.min(180, Math.round(tolMasukRaw))),
+        toleransiPulangMenit: Math.max(0, Math.min(180, Math.round(tolPulangRaw))),
         tunjanganHarian: toNum(s.Tunjangan_Harian_Rp, 0), 
         tarifLemburPerJam: toNum(s.Tarif_Lembur_Per_Jam_Rp, 0),
         waDeviceId: String(s.WA_Device_ID || ''), 
@@ -8674,7 +8876,10 @@
       set('setJamMasuk', st.jamMasuk); set('setJamPulang', st.jamPulang);
       set('setJamMasukSiang', st.jamMasukSiang || st.jamMasuk); set('setJamPulangSiang', st.jamPulangSiang || st.jamPulang);
       set('setJamMasukMalam', st.jamMasukMalam || '20:00'); set('setJamPulangMalam', st.jamPulangMalam || '05:00');
+      set('setToleransiMasuk', st.toleransiMenit != null ? st.toleransiMenit : 15);
+      set('setToleransiPulang', st.toleransiPulangMenit != null ? st.toleransiPulangMenit : 15);
       set('setTunjanganHarian', st.tunjanganHarian); set('setTarifLembur', st.tarifLemburPerJam);
+      if (typeof updateWorkHoursTolerancePreview === 'function') updateWorkHoursTolerancePreview();
       set('setWaDeviceId', st.waDeviceId); set('setWaAdminPhone', st.waAdminPhone);
       set('setLinkSlipGaji', st.linkSlipGaji || ''); set('setLinkWhatsApp', st.linkWhatsApp || '');
       renderAdminWaSettingsList();
@@ -9841,7 +10046,8 @@
             { 'Parameter': 'Jam Pulang Siang WITA', 'Nilai': cfg.jamPulangSiang || cfg.jamPulang || '17:00' },
             { 'Parameter': 'Jam Masuk Malam WITA', 'Nilai': cfg.jamMasukMalam || '20:00' },
             { 'Parameter': 'Jam Pulang Malam WITA', 'Nilai': cfg.jamPulangMalam || '05:00' },
-            { 'Parameter': 'Toleransi Terlambat (Menit)', 'Nilai': cfg.toleransiMenit || 15 },
+            { 'Parameter': 'Toleransi Jam Masuk (Menit)', 'Nilai': cfg.toleransiMenit != null ? cfg.toleransiMenit : 15 },
+            { 'Parameter': 'Toleransi Jam Pulang (Menit)', 'Nilai': cfg.toleransiPulangMenit != null ? cfg.toleransiPulangMenit : 15 },
             { 'Parameter': 'Tunjangan Harian (Rp)', 'Nilai': cfg.tunjanganHarian || 0 },
             { 'Parameter': 'Tarif Lembur/Jam (Rp)', 'Nilai': cfg.tarifLemburPerJam || 0 },
             { 'Parameter': 'WhatsApp Device ID', 'Nilai': cfg.waDeviceId || '' },
@@ -10549,7 +10755,7 @@ const appState = {
         jamMasuk: '08:00', jamPulang: '17:00', 
         jamMasukSiang: '08:00', jamPulangSiang: '17:00',
         jamMasukMalam: '20:00', jamPulangMalam: '05:00',
-        toleransiMenit: 15, tunjanganHarian: 0, tarifLemburPerJam: 0, waDeviceId: '', waAdminPhone: '081234567890',
+        toleransiMenit: 15, toleransiPulangMenit: 15, tunjanganHarian: 0, tarifLemburPerJam: 0, waDeviceId: '', waAdminPhone: '081234567890',
         namaPerusahaan: localStorage.getItem('absenBossNamaPerusahaan') || 'PT CAHAYA MARHAN NAYA',
         kopPerusahaanUrl: localStorage.getItem('absenBossKopUrl') || '',
         alamatPerusahaan: localStorage.getItem('absenBossAlamatPerusahaan') || '',
@@ -10566,21 +10772,57 @@ const appState = {
       return parseInt(parts[0], 10) * 60 + parseInt(parts[1] || '0', 10);
     }
 
-    function checkIsLate(currentHm, targetHm, isNightShift) {
-      if (!isNightShift) {
-        return currentHm > targetHm;
-      }
+    function addMinutesToHm(hmStr, deltaMinutes) {
+      if (!hmStr || !/^([01][0-9]|2[0-3]):[0-5][0-9]$/.test(String(hmStr).trim())) return '--:--';
+      const total = ((parseHmToMinutes(String(hmStr).trim()) + (Number(deltaMinutes) || 0)) % 1440 + 1440) % 1440;
+      const hh = String(Math.floor(total / 60)).padStart(2, '0');
+      const mm = String(total % 60).padStart(2, '0');
+      return `${hh}:${mm}`;
+    }
+
+    function checkIsLate(currentHm, targetHm, isNightShift, toleransiMenitOpt) {
+      const rawTol = toleransiMenitOpt != null
+        ? toleransiMenitOpt
+        : (appState && appState.settings && appState.settings.toleransiMenit != null ? appState.settings.toleransiMenit : 0);
+      const tol = Math.max(0, Math.min(180, Number(rawTol) || 0));
       const curM = parseHmToMinutes(currentHm);
       const targetM = parseHmToMinutes(targetHm);
+      const limitM = targetM + tol;
+
+      if (!isNightShift) {
+        return curM > limitM;
+      }
       if (targetM >= 12 * 60) {
         if (curM >= 12 * 60) {
-          return curM > targetM;
+          return curM > limitM;
         } else {
-          return true; // lewat tengah malam untuk shift malam dianggap terlambat
+          return (curM + 24 * 60) > limitM; // mendukung toleransi yang melewati tengah malam
         }
       } else {
-        return curM > targetM;
+        return curM > limitM;
       }
+    }
+
+    function checkIsEarlyCheckout(currentHm, targetOutHm, isNightShift, toleransiPulangOpt) {
+      const rawTol = toleransiPulangOpt != null
+        ? toleransiPulangOpt
+        : (appState && appState.settings && appState.settings.toleransiPulangMenit != null ? appState.settings.toleransiPulangMenit : 0);
+      const tol = Math.max(0, Math.min(180, Number(rawTol) || 0));
+      const curM = parseHmToMinutes(currentHm);
+      const targetM = parseHmToMinutes(targetOutHm);
+      const minOutM = targetM - tol;
+
+      if (!isNightShift) {
+        return curM < minOutM;
+      }
+      if (targetM < 12 * 60) {
+        if (curM < 12 * 60) {
+          return curM < minOutM;
+        } else {
+          return (curM - 24 * 60) < minOutM;
+        }
+      }
+      return curM < minOutM;
     }
 
     function getValidShiftForTime(minutesNow) {
@@ -13785,6 +14027,9 @@ const appState = {
           selectSite.appendChild(opt);
         });
       }
+      if (typeof populateMatrixFilterDropdowns === 'function') {
+        populateMatrixFilterDropdowns();
+      }
     }
 
     function populateRekapUserDropdown() {
@@ -13839,6 +14084,118 @@ const appState = {
       return names[m] || '';
     }
 
+    function normalizeMatrixSiteName(val) {
+      return String(val || '').trim().toLowerCase();
+    }
+
+    function isMatrixSiteMatch(recordSiteName, selectedSiteVal) {
+      if (!selectedSiteVal || selectedSiteVal === 'ALL') return true;
+      const recNorm = normalizeMatrixSiteName(recordSiteName);
+      if (!recNorm) return false;
+      const selNorm = normalizeMatrixSiteName(selectedSiteVal);
+      if (recNorm === selNorm) return true;
+      const matchedSite = (appState.sites || []).find(s =>
+        normalizeMatrixSiteName(s.namaSite) === selNorm || normalizeMatrixSiteName(s.idSite) === selNorm
+      );
+      if (matchedSite) {
+        const idNorm = normalizeMatrixSiteName(matchedSite.idSite);
+        const nameNorm = normalizeMatrixSiteName(matchedSite.namaSite);
+        return recNorm === nameNorm || (idNorm && recNorm === idNorm);
+      }
+      return false;
+    }
+
+    function resolveUserDefaultSiteName(u) {
+      if (!u) return '';
+      if (u.siteName && String(u.siteName).trim()) return String(u.siteName).trim();
+      const uidSite = String(u.siteId || u.ID_Site_Default || '').trim();
+      if (!uidSite) return '';
+      const found = (appState.sites || []).find(s =>
+        String(s.idSite || '').trim().toLowerCase() === uidSite.toLowerCase() ||
+        String(s.namaSite || '').trim().toLowerCase() === uidSite.toLowerCase()
+      );
+      return found ? String(found.namaSite || '').trim() : uidSite;
+    }
+
+    function resolveMatrixAttendanceSitesForUser(uId, monthVal, yearVal) {
+      const monthPrefix = `${yearVal}-${String(monthVal).padStart(2, '0')}-`;
+      const seen = new Map();
+      (appState.attendanceToday || []).forEach(a => {
+        if (String(a.idUser) !== String(uId)) return;
+        if (!String(a.tanggal || '').startsWith(monthPrefix)) return;
+        const sName = String(a.siteName || '').trim();
+        if (!sName || sName === '-') return;
+        const key = sName.toLowerCase();
+        if (!seen.has(key)) seen.set(key, sName);
+      });
+      return Array.from(seen.values());
+    }
+
+    function findMatrixAttendanceForDay(uId, dateStr, siteVal) {
+      const dayAtts = (appState.attendanceToday || []).filter(a =>
+        String(a.idUser) === String(uId) && a.tanggal === dateStr
+      );
+      if (dayAtts.length === 0) return { att: null, attendedOtherSite: null };
+      if (!siteVal || siteVal === 'ALL') {
+        const primary = dayAtts.find(a => a.shift !== 'Lembur') || dayAtts[0];
+        return { att: primary, attendedOtherSite: null };
+      }
+      const matched = dayAtts.filter(a => isMatrixSiteMatch(a.siteName, siteVal));
+      if (matched.length > 0) {
+        const primary = matched.find(a => a.shift !== 'Lembur') || matched[0];
+        return { att: primary, attendedOtherSite: null };
+      }
+      const other = dayAtts.find(a => a.shift !== 'Lembur') || dayAtts[0];
+      return { att: null, attendedOtherSite: other };
+    }
+
+    function resolveMatrixFilteredUsers(monthVal, yearVal, siteVal, searchVal) {
+      let targetUsers = (appState.users || []).filter(u => u.statusAktif !== 'Nonaktif' && (u.role === 'Karyawan' || u.Role === 'Karyawan'));
+      if (targetUsers.length === 0) {
+        targetUsers = (appState.users || []).filter(u => u.role !== 'SuperAdmin' && u.Role !== 'SuperAdmin');
+      }
+      if (targetUsers.length === 0) targetUsers = [...(appState.users || [])];
+
+      const isKaryawan = appState.currentUser && appState.currentUser.role === 'Karyawan';
+      if (isKaryawan) {
+        const myId = String(appState.currentUser.idUser || appState.currentUser.ID_User || '');
+        const myName = (appState.currentUser.nama || appState.currentUser.Nama_Lengkap || '').toLowerCase().trim();
+        targetUsers = targetUsers.filter(u => {
+          const uid = String(u.idUser || u.ID_User || '');
+          const unm = (u.nama || u.Nama_Lengkap || '').toLowerCase().trim();
+          return (myId && uid === myId) || (myName && unm === myName);
+        });
+        if (targetUsers.length === 0) targetUsers = [appState.currentUser];
+        return targetUsers;
+      }
+
+      if (siteVal && siteVal !== 'ALL') {
+        const monthPrefix = `${yearVal}-${String(monthVal).padStart(2, '0')}-`;
+        const presentUserIdsAtSite = new Set();
+        (appState.attendanceToday || []).forEach(a => {
+          if (!String(a.tanggal || '').startsWith(monthPrefix)) return;
+          if (isMatrixSiteMatch(a.siteName, siteVal)) {
+            presentUserIdsAtSite.add(String(a.idUser));
+          }
+        });
+        targetUsers = targetUsers.filter(u => {
+          const uid = String(u.idUser || u.ID_User || '');
+          return presentUserIdsAtSite.has(uid);
+        });
+      }
+
+      if (searchVal) {
+        targetUsers = targetUsers.filter(u => {
+          const nm = (u.nama || u.Nama_Lengkap || '').toLowerCase();
+          const jb = (u.jabatan || u.Jabatan || '').toLowerCase();
+          const id = (u.idUser || u.ID_User || '').toLowerCase();
+          return nm.includes(searchVal) || jb.includes(searchVal) || id.includes(searchVal);
+        });
+      }
+
+      return targetUsers;
+    }
+
     function populateMatrixFilterDropdowns() {
       const btnMatrixLibur = document.getElementById('btnMatrixLiburMasal');
       if (btnMatrixLibur) {
@@ -13878,20 +14235,44 @@ const appState = {
 
       if (selSite) {
         const currentVal = selSite.value || 'ALL';
+        const activeMonth = parseInt(selMonth?.value || String(curMonth), 10);
+        const activeYear = parseInt(selYear?.value || String(curYear), 10);
+        const monthPrefix = `${activeYear}-${String(activeMonth).padStart(2, '0')}-`;
+
+        // Hitung jumlah karyawan unik yang hadir per lokasi site pada bulan terpilih
+        const siteUserSets = new Map();
+        const siteCatalog = new Map();
+
+        (appState.sites || []).forEach(s => {
+          const nm = String(s.namaSite || '').trim();
+          if (nm) siteCatalog.set(nm.toLowerCase(), nm);
+        });
+
+        (appState.attendanceToday || []).forEach(a => {
+          const nm = String(a.siteName || '').trim();
+          if (!nm || nm === '-') return;
+          const key = nm.toLowerCase();
+          if (!siteCatalog.has(key)) siteCatalog.set(key, nm);
+          if (String(a.tanggal || '').startsWith(monthPrefix)) {
+            if (!siteUserSets.has(key)) siteUserSets.set(key, new Set());
+            siteUserSets.get(key).add(String(a.idUser));
+          }
+        });
+
         selSite.innerHTML = '<option value="ALL">📍 Semua Site Lokasi</option>';
-        if (appState.sites && appState.sites.length > 0) {
-          appState.sites.forEach(s => {
-            const opt = document.createElement('option');
-            opt.value = s.namaSite;
-            opt.textContent = `📍 ${s.namaSite}`;
-            if (s.namaSite === currentVal) opt.selected = true;
-            selSite.appendChild(opt);
-          });
-        }
+        siteCatalog.forEach((displayName, key) => {
+          const opt = document.createElement('option');
+          const hadirCount = siteUserSets.has(key) ? siteUserSets.get(key).size : 0;
+          opt.value = displayName;
+          opt.textContent = hadirCount > 0 ? `📍 ${displayName} (${hadirCount} hadir)` : `📍 ${displayName}`;
+          if (displayName.toLowerCase() === currentVal.toLowerCase()) opt.selected = true;
+          selSite.appendChild(opt);
+        });
       }
     }
 
     function applyMatrixFilters() {
+      populateMatrixFilterDropdowns();
       renderMonthlyMatrixTable();
     }
 
@@ -14251,13 +14632,6 @@ const appState = {
       thead.innerHTML = thHtml;
       tbody.innerHTML = '';
 
-      // Filter daftar karyawan
-      let targetUsers = appState.users.filter(u => u.statusAktif !== 'Nonaktif' && (u.role === 'Karyawan' || u.Role === 'Karyawan'));
-      if (targetUsers.length === 0) {
-        targetUsers = appState.users.filter(u => u.role !== 'SuperAdmin' && u.Role !== 'SuperAdmin');
-      }
-      if (targetUsers.length === 0) targetUsers = [...appState.users];
-
       // KONTROL TOMBOL ABSEN LIBUR MASAL: HANYA MUNCUL DI ADMIN (GAMBAR 2), HILANG DI KARYAWAN
       const isKaryawan = appState.currentUser && appState.currentUser.role === 'Karyawan';
       const btnLibMasal = document.getElementById('btnMatrixLiburMasal');
@@ -14269,42 +14643,19 @@ const appState = {
         }
       }
 
-      // KARYAWAN HANYA MENAMPILKAN DATA REKAPITULASINYA SENDIRI
-      if (isKaryawan) {
-        const myId = String(appState.currentUser.idUser || appState.currentUser.ID_User || '');
-        const myName = (appState.currentUser.nama || appState.currentUser.Nama_Lengkap || '').toLowerCase().trim();
-        targetUsers = targetUsers.filter(u => {
-          const uid = String(u.idUser || u.ID_User || '');
-          const unm = (u.nama || u.Nama_Lengkap || '').toLowerCase().trim();
-          return (myId && uid === myId) || (myName && unm === myName);
-        });
-        if (targetUsers.length === 0) {
-          targetUsers = [appState.currentUser];
-        }
-      } else {
-        // ADMIN / SUPERADMIN: Filter berdasarkan Site & Pencarian Nama
-        if (siteVal && siteVal !== 'ALL') {
-          targetUsers = targetUsers.filter(u => {
-            const siteName = (u.siteName || '').toLowerCase();
-            const siteId = (u.siteId || u.ID_Site_Default || '').toLowerCase();
-            return siteName === siteVal.toLowerCase() || siteId === siteVal.toLowerCase();
-          });
-        }
-
-        if (searchVal) {
-          targetUsers = targetUsers.filter(u => {
-            const nm = (u.nama || u.Nama_Lengkap || '').toLowerCase();
-            const jb = (u.jabatan || u.Jabatan || '').toLowerCase();
-            const id = (u.idUser || u.ID_User || '').toLowerCase();
-            return nm.includes(searchVal) || jb.includes(searchVal) || id.includes(searchVal);
-          });
-        }
-      }
+      // Filter daftar karyawan (termasuk sortir lokasi site sesuai kehadiran aktual)
+      const targetUsers = resolveMatrixFilteredUsers(monthVal, yearVal, siteVal, searchVal);
 
       if (targetUsers.length === 0) {
         const colSpan = daysInMonth + 9;
-        tbody.innerHTML = `<tr><td colspan="${colSpan}" class="text-center py-8 text-slate-400 font-medium">Tidak ada karyawan yang sesuai dengan kriteria filter.</td></tr>`;
-        if (infoEl) infoEl.innerHTML = `Menampilkan <strong class="text-slate-800">0 Karyawan</strong> &bull; Periode: <strong class="text-indigo-700">${getMonthNameIndo(monthVal)} ${yearVal}</strong>`;
+        const emptyMsg = (siteVal && siteVal !== 'ALL')
+          ? `Belum ada karyawan dengan kehadiran di lokasi site <strong>${escapeHtml(siteVal)}</strong> pada periode ${getMonthNameIndo(monthVal)} ${yearVal}.`
+          : 'Tidak ada karyawan yang sesuai dengan kriteria filter.';
+        tbody.innerHTML = `<tr><td colspan="${colSpan}" class="text-center py-8 text-slate-500 font-medium">${emptyMsg}</td></tr>`;
+        if (infoEl) {
+          const siteInfo = (siteVal && siteVal !== 'ALL') ? ` &bull; Lokasi: <strong class="text-emerald-700">${escapeHtml(siteVal)}</strong>` : '';
+          infoEl.innerHTML = `Menampilkan <strong class="text-slate-800">0 Karyawan</strong>${siteInfo} &bull; Periode: <strong class="text-indigo-700">${getMonthNameIndo(monthVal)} ${yearVal}</strong>`;
+        }
         return;
       }
 
@@ -14313,6 +14664,10 @@ const appState = {
         const uId = String(u.idUser || u.ID_User);
         const uName = u.nama || u.Nama_Lengkap || 'Tanpa Nama';
         const uJabatan = u.jabatan || u.Jabatan || 'Staff';
+        const userAttSites = resolveMatrixAttendanceSitesForUser(uId, monthVal, yearVal);
+        const siteTagText = (siteVal && siteVal !== 'ALL')
+          ? siteVal
+          : (userAttSites.length > 0 ? userAttSites.join(', ') : '');
 
         let cntPresent = 0;
         let cntSick = 0;
@@ -14330,8 +14685,8 @@ const appState = {
 
           const isFuture = dateStr > curTodayIso;
 
-          // Cek kehadiran presensi
-          const att = appState.attendanceToday.find(a => (String(a.idUser) === uId) && a.tanggal === dateStr);
+          // Cek kehadiran presensi (mendukung filter lokasi site sesuai kehadiran)
+          const { att, attendedOtherSite } = findMatrixAttendanceForDay(uId, dateStr, siteVal);
 
           // Cek izin / cuti / sakit / off
           const leave = appState.izinCuti.find(l => 
@@ -14354,13 +14709,18 @@ const appState = {
               : '';
             cellContent = `<span class="inline-block w-5 h-5 leading-5 text-center rounded bg-rose-600 text-white font-black text-[9px] shadow-sm" title="Libur Masal: ${escapeHtml(lm.nama || 'Libur Masal')}${lemburInfo}">LM</span>`;
           } else if (att) {
+            const attTitle = escapeHtml(`Shift ${att.shift || 'Siang'} • Site: ${att.siteName || '-'} • Masuk ${att.jamMasuk || '-'}${att.jamPulang && att.jamPulang !== '-' ? ' - Pulang ' + att.jamPulang : ''}`);
             if (att.shift === 'Malam') {
               cntPresent++;
-              cellContent = `<span class="inline-block w-5 h-5 leading-5 text-center rounded bg-indigo-100 text-indigo-800 font-bold text-[10px] border border-indigo-200">M</span>`;
+              cellContent = `<span class="inline-block w-5 h-5 leading-5 text-center rounded bg-indigo-100 text-indigo-800 font-bold text-[10px] border border-indigo-200" title="${attTitle}">M</span>`;
             } else {
               cntPresent++;
-              cellContent = `<span class="inline-block w-5 h-5 leading-5 text-center rounded bg-emerald-100 text-emerald-800 font-bold text-[10px] border border-emerald-200">S</span>`;
+              cellContent = `<span class="inline-block w-5 h-5 leading-5 text-center rounded bg-emerald-100 text-emerald-800 font-bold text-[10px] border border-emerald-200" title="${attTitle}">S</span>`;
             }
+          } else if (attendedOtherSite) {
+            // Hadir di lokasi site lain pada tanggal ini (tidak dihitung Alpa maupun Hadir di site filter aktif)
+            const otherTitle = escapeHtml(`Hadir di site lain: ${attendedOtherSite.siteName || '-'} (${attendedOtherSite.jamMasuk || '-'})`);
+            cellContent = `<span class="inline-block w-5 h-5 leading-5 text-center rounded bg-slate-100 text-slate-400 font-bold text-[10px] border border-slate-200/80 select-none" title="${otherTitle}">·</span>`;
           } else if (leave) {
             const j = (leave.jenis || '').toLowerCase();
             if (j.includes('sakit')) {
@@ -14397,9 +14757,9 @@ const appState = {
         tr.className = 'hover:bg-slate-50 transition border-b border-slate-100';
         tr.innerHTML = `
           <td class="sticky left-0 z-10 bg-white font-mono font-bold text-center text-slate-600 py-1.5 px-1 border-r border-slate-200 text-[10px] w-8 min-w-[32px] max-w-[32px]">${idx + 1}</td>
-          <td class="sticky left-[32px] z-10 bg-white font-bold text-slate-800 py-1.5 px-2 border-r-2 border-slate-300 truncate min-w-[140px] max-w-[160px] shadow-[2px_0_4px_rgba(0,0,0,0.05)]">
+          <td class="sticky left-[32px] z-10 bg-white font-bold text-slate-800 py-1.5 px-2 border-r-2 border-slate-300 truncate min-w-[140px] max-w-[160px] shadow-[2px_0_4px_rgba(0,0,0,0.05)]" title="${escapeHtml(uName + (siteTagText ? ' • Site: ' + siteTagText : ''))}">
             <span class="block truncate font-black text-slate-800 text-[11px] leading-tight">${uName}</span>
-            <span class="block text-[9px] text-slate-400 font-medium truncate leading-tight">${uJabatan}</span>
+            <span class="block text-[9px] text-slate-500 font-medium truncate leading-tight">${uJabatan}${siteTagText ? ` &bull; ${escapeHtml(siteTagText)}` : ''}</span>
           </td>
           ${cellsHtml}
           <td class="text-center py-1.5 px-1 border-r border-slate-200 font-black text-blue-700 bg-blue-50/40 text-xs w-[62px] min-w-[62px]">${cntPresent}</td>
@@ -14418,7 +14778,8 @@ const appState = {
           const myEmpName = appState.currentUser ? (appState.currentUser.nama || appState.currentUser.Nama_Lengkap) : 'Karyawan';
           infoEl.innerHTML = `Menampilkan Rekapitulasi Kehadiran: <strong class="text-slate-800">${escapeHtml(myEmpName)}</strong> &bull; Periode: <strong class="text-indigo-700">${getMonthNameIndo(monthVal)} ${yearVal}</strong>`;
         } else {
-          infoEl.innerHTML = `Menampilkan <strong class="text-slate-800">${targetUsers.length} Karyawan</strong> &bull; Periode: <strong class="text-indigo-700">${getMonthNameIndo(monthVal)} ${yearVal}</strong>`;
+          const siteInfo = (siteVal && siteVal !== 'ALL') ? ` &bull; Lokasi: <strong class="text-emerald-700">${escapeHtml(siteVal)}</strong>` : '';
+          infoEl.innerHTML = `Menampilkan <strong class="text-slate-800">${targetUsers.length} Karyawan</strong>${siteInfo} &bull; Periode: <strong class="text-indigo-700">${getMonthNameIndo(monthVal)} ${yearVal}</strong>`;
         }
       }
     }
@@ -14529,23 +14890,10 @@ const appState = {
       const monthVal = parseInt(document.getElementById('matrixFilterMonth')?.value || '11', 10);
       const yearVal = parseInt(document.getElementById('matrixFilterYear')?.value || '2026', 10);
       const siteVal = document.getElementById('matrixFilterSite')?.value || 'ALL';
+      const searchVal = (document.getElementById('matrixFilterSearch')?.value || '').toLowerCase().trim();
       const siteLabel = (siteVal && siteVal !== 'ALL') ? siteVal : 'Semua Lokasi Site';
 
-      let targetUsers = appState.users.filter(u => u.statusAktif !== 'Nonaktif' && (u.role === 'Karyawan' || u.Role === 'Karyawan'));
-      if (targetUsers.length === 0) targetUsers = appState.users.filter(u => u.role !== 'SuperAdmin' && u.Role !== 'SuperAdmin');
-      if (targetUsers.length === 0) targetUsers = [...appState.users];
-
-      const isKaryawan = appState.currentUser && appState.currentUser.role === 'Karyawan';
-      if (isKaryawan) {
-        const myId = String(appState.currentUser.idUser || appState.currentUser.ID_User || '');
-        const myName = (appState.currentUser.nama || appState.currentUser.Nama_Lengkap || '').toLowerCase().trim();
-        targetUsers = targetUsers.filter(u => {
-          const uid = String(u.idUser || u.ID_User || '');
-          const unm = (u.nama || u.Nama_Lengkap || '').toLowerCase().trim();
-          return (myId && uid === myId) || (myName && unm === myName);
-        });
-        if (targetUsers.length === 0) targetUsers = [appState.currentUser];
-      }
+      const targetUsers = resolveMatrixFilteredUsers(monthVal, yearVal, siteVal, searchVal);
 
       const modal = document.getElementById('modalSendMatrixPdf');
       if (!modal) return;
@@ -14595,37 +14943,7 @@ const appState = {
       const daysInMonth = new Date(yearVal, monthVal, 0).getDate();
       const curTodayIso = todayIso();
 
-      let targetUsers = appState.users.filter(u => u.statusAktif !== 'Nonaktif' && (u.role === 'Karyawan' || u.Role === 'Karyawan'));
-      if (targetUsers.length === 0) targetUsers = appState.users.filter(u => u.role !== 'SuperAdmin' && u.Role !== 'SuperAdmin');
-      if (targetUsers.length === 0) targetUsers = [...appState.users];
-
-      const isKaryawan = appState.currentUser && appState.currentUser.role === 'Karyawan';
-      if (isKaryawan) {
-        const myId = String(appState.currentUser.idUser || appState.currentUser.ID_User || '');
-        const myName = (appState.currentUser.nama || appState.currentUser.Nama_Lengkap || '').toLowerCase().trim();
-        targetUsers = targetUsers.filter(u => {
-          const uid = String(u.idUser || u.ID_User || '');
-          const unm = (u.nama || u.Nama_Lengkap || '').toLowerCase().trim();
-          return (myId && uid === myId) || (myName && unm === myName);
-        });
-        if (targetUsers.length === 0) targetUsers = [appState.currentUser];
-      } else {
-        if (siteVal && siteVal !== 'ALL') {
-          targetUsers = targetUsers.filter(u => {
-            const siteName = (u.siteName || '').toLowerCase();
-            const siteId = (u.siteId || u.ID_Site_Default || '').toLowerCase();
-            return siteName === siteVal.toLowerCase() || siteId === siteVal.toLowerCase();
-          });
-        }
-        if (searchVal) {
-          targetUsers = targetUsers.filter(u => {
-            const nm = (u.nama || u.Nama_Lengkap || '').toLowerCase();
-            const jb = (u.jabatan || u.Jabatan || '').toLowerCase();
-            const id = (u.idUser || u.ID_User || '').toLowerCase();
-            return nm.includes(searchVal) || jb.includes(searchVal) || id.includes(searchVal);
-          });
-        }
-      }
+      const targetUsers = resolveMatrixFilteredUsers(monthVal, yearVal, siteVal, searchVal);
 
       if (targetUsers.length === 0) {
         showToast('Tidak ada data karyawan untuk diunduh!', 'error');
@@ -14644,7 +14962,11 @@ const appState = {
         const uId = String(u.idUser || u.ID_User);
         const uName = (u.nama || u.Nama_Lengkap || '').replace(/,/g, ' ');
         const uJabatan = (u.jabatan || u.Jabatan || '').replace(/,/g, ' ');
-        const uSite = (u.siteName || 'Head Office').replace(/,/g, ' ');
+        const attSites = resolveMatrixAttendanceSitesForUser(uId, monthVal, yearVal);
+        const resolvedSiteStr = (siteVal && siteVal !== 'ALL')
+          ? siteVal
+          : (attSites.length > 0 ? attSites.join(' / ') : (resolveUserDefaultSiteName(u) || '-'));
+        const uSite = resolvedSiteStr.replace(/,/g, ' ');
 
         let cntPresent = 0, cntSick = 0, cntIzin = 0, cntCuti = 0, cntOff = 0, cntAbsent = 0;
         const rowCells = [idx + 1, `"${uName}"`, `"${uJabatan}"`, `"${uSite}"`];
@@ -14655,7 +14977,7 @@ const appState = {
           const dateStr = `${yearVal}-${monthStr}-${dayStr}`;
           const isFuture = dateStr > curTodayIso;
 
-          const att = appState.attendanceToday.find(a => (String(a.idUser) === uId) && a.tanggal === dateStr);
+          const { att, attendedOtherSite } = findMatrixAttendanceForDay(uId, dateStr, siteVal);
           const leave = appState.izinCuti.find(l => 
             (String(l.idUser) === uId) && 
             dateStr >= l.tglMulai && 
@@ -14673,6 +14995,8 @@ const appState = {
           } else if (att) {
             code = att.shift === 'Malam' ? 'M' : 'S';
             cntPresent++;
+          } else if (attendedOtherSite) {
+            code = '-';
           } else if (leave) {
             const j = (leave.jenis || '').toLowerCase();
             if (j.includes('sakit')) { code = 'ST'; cntSick++; }
@@ -16297,6 +16621,115 @@ _Pesan resmi dari Sistem Absen Boss. Mohon konfirmasi verifikasi pada aplikasi._
     }
 
 
+    function normalizeWorkTimeInput(inputEl) {
+      if (!inputEl) return;
+      let raw = String(inputEl.value || '').trim().replace('.', ':');
+      if (/^\d{3,4}$/.test(raw)) {
+        const padded = raw.padStart(4, '0');
+        raw = padded.slice(0, 2) + ':' + padded.slice(2, 4);
+      } else if (/^\d{1,2}:\d{1,2}$/.test(raw)) {
+        const [h, m] = raw.split(':');
+        raw = h.padStart(2, '0') + ':' + m.padStart(2, '0');
+      }
+      inputEl.value = raw;
+      updateWorkHoursTolerancePreview();
+    }
+
+    function normalizeToleranceInput(inputEl) {
+      if (!inputEl) return;
+      const parsed = parseInt(String(inputEl.value || '').trim(), 10);
+      const clamped = isNaN(parsed) ? 0 : Math.max(0, Math.min(180, parsed));
+      inputEl.value = String(clamped);
+      updateWorkHoursTolerancePreview();
+    }
+
+    function adjustToleranceMinutes(inputId, delta) {
+      const el = elById(inputId);
+      if (!el) return;
+      const cur = parseInt(String(el.value || '0').trim(), 10);
+      const base = isNaN(cur) ? 0 : cur;
+      const next = Math.max(0, Math.min(180, base + (Number(delta) || 0)));
+      el.value = String(next);
+      updateWorkHoursTolerancePreview();
+    }
+
+    function setTolerancePreset(inputId, minutes) {
+      const el = elById(inputId);
+      if (!el) return;
+      const val = Math.max(0, Math.min(180, parseInt(minutes, 10) || 0));
+      el.value = String(val);
+      updateWorkHoursTolerancePreview();
+    }
+
+    function updateWorkHoursTolerancePreview() {
+      const time24Regex = /^([01][0-9]|2[0-3]):[0-5][0-9]$/;
+      const inSiang = (elById('setJamMasukSiang') ? elById('setJamMasukSiang').value : '08:00').trim();
+      const outSiang = (elById('setJamPulangSiang') ? elById('setJamPulangSiang').value : '17:00').trim();
+      const inMalam = (elById('setJamMasukMalam') ? elById('setJamMasukMalam').value : '20:00').trim();
+      const outMalam = (elById('setJamPulangMalam') ? elById('setJamPulangMalam').value : '05:00').trim();
+
+      const rawTolIn = elById('setToleransiMasuk') ? parseInt(String(elById('setToleransiMasuk').value).trim(), 10) : 15;
+      const rawTolOut = elById('setToleransiPulang') ? parseInt(String(elById('setToleransiPulang').value).trim(), 10) : 15;
+      const tolIn = isNaN(rawTolIn) ? 0 : Math.max(0, Math.min(180, rawTolIn));
+      const tolOut = isNaN(rawTolOut) ? 0 : Math.max(0, Math.min(180, rawTolOut));
+
+      const setText = (id, txt) => { const el = elById(id); if (el) el.textContent = txt; };
+      const calcDurLabel = (startHm, endHm) => {
+        if (!time24Regex.test(startHm) || !time24Regex.test(endHm)) return '--j --m';
+        let diff = parseHmToMinutes(endHm) - parseHmToMinutes(startHm);
+        if (diff <= 0) diff += 24 * 60;
+        const h = Math.floor(diff / 60);
+        const m = diff % 60;
+        return `${h}j ${String(m).padStart(2, '0')}m`;
+      };
+
+      setText('shiftSiangDurationBadge', calcDurLabel(inSiang, outSiang));
+      setText('shiftMalamDurationBadge', calcDurLabel(inMalam, outMalam));
+      setText('badgeTolMasuk', `+${tolIn} mnt`);
+      setText('badgeTolPulang', `-${tolOut} mnt`);
+
+      setText('prevSiangMasukMax', addMinutesToHm(inSiang, tolIn));
+      setText('prevSiangPulangMin', addMinutesToHm(outSiang, -tolOut));
+      setText('prevMalamMasukMax', addMinutesToHm(inMalam, tolIn));
+      setText('prevMalamPulangMin', addMinutesToHm(outMalam, -tolOut));
+
+      // Update highlight preset chips
+      const syncChips = (inputId, currentVal, activeCls, hoverCls) => {
+        const group = document.querySelector(`[data-tol-presets="${inputId}"]`);
+        if (!group) return;
+        group.querySelectorAll('button[data-val]').forEach(btn => {
+          const v = parseInt(btn.getAttribute('data-val'), 10);
+          if (v === currentVal) {
+            btn.className = `px-2 py-0.5 rounded-lg text-[10px] font-bold border ${activeCls} transition-colors`;
+            btn.setAttribute('aria-pressed', 'true');
+          } else {
+            btn.className = `px-2 py-0.5 rounded-lg text-[10px] font-bold border border-slate-200 bg-white text-slate-600 ${hoverCls} transition-colors`;
+            btn.setAttribute('aria-pressed', 'false');
+          }
+        });
+      };
+      syncChips('setToleransiMasuk', tolIn, 'border-emerald-600 bg-emerald-600 text-white shadow-2xs', 'hover:border-emerald-300 hover:text-emerald-700');
+      syncChips('setToleransiPulang', tolOut, 'border-teal-600 bg-teal-600 text-white shadow-2xs', 'hover:border-teal-300 hover:text-teal-700');
+
+      // Inline validation feedback
+      const errEl = elById('workHoursInlineError');
+      if (errEl) {
+        let msg = '';
+        if (!time24Regex.test(inSiang) || !time24Regex.test(outSiang) || !time24Regex.test(inMalam) || !time24Regex.test(outMalam)) {
+          msg = 'Format jam harus 24 jam HH:mm (contoh: 08:00 atau 17:45).';
+        } else if (isNaN(rawTolIn) || rawTolIn < 0 || rawTolIn > 180 || isNaN(rawTolOut) || rawTolOut < 0 || rawTolOut > 180) {
+          msg = 'Toleransi jam masuk & jam pulang harus antara 0 hingga 180 menit.';
+        }
+        if (msg) {
+          errEl.innerHTML = `<i class="fa-solid fa-circle-exclamation shrink-0" aria-hidden="true"></i><span>${msg}</span>`;
+          errEl.classList.remove('hidden');
+        } else {
+          errEl.textContent = '';
+          errEl.classList.add('hidden');
+        }
+      }
+    }
+
     async function saveWorkHoursSettings(e) {
       e.preventDefault();
       const btn = e.submitter || e.target.querySelector('button[type=submit]');
@@ -16307,14 +16740,40 @@ _Pesan resmi dari Sistem Absen Boss. Mohon konfirmasi verifikasi pada aplikasi._
 
       const time24Regex = /^([01][0-9]|2[0-3]):[0-5][0-9]$/;
       if (!time24Regex.test(inSiangVal) || !time24Regex.test(outSiangVal) || !time24Regex.test(inMalamVal) || !time24Regex.test(outMalamVal)) {
+        updateWorkHoursTolerancePreview();
         showToast('Format jam harus 24 jam HH:mm (contoh: 08:00)!', 'error');
         return;
       }
+
+      const tolMasukEl = elById('setToleransiMasuk');
+      const tolPulangEl = elById('setToleransiPulang');
+      const tolMasukRaw = tolMasukEl ? parseInt(String(tolMasukEl.value).trim(), 10) : (appState.settings && appState.settings.toleransiMenit != null ? appState.settings.toleransiMenit : 15);
+      const tolPulangRaw = tolPulangEl ? parseInt(String(tolPulangEl.value).trim(), 10) : (appState.settings && appState.settings.toleransiPulangMenit != null ? appState.settings.toleransiPulangMenit : 15);
+
+      if (isNaN(tolMasukRaw) || tolMasukRaw < 0 || tolMasukRaw > 180) {
+        updateWorkHoursTolerancePreview();
+        showToast('Toleransi Jam Masuk harus bernilai 0 sampai 180 menit!', 'error');
+        if (tolMasukEl) tolMasukEl.focus();
+        return;
+      }
+      if (isNaN(tolPulangRaw) || tolPulangRaw < 0 || tolPulangRaw > 180) {
+        updateWorkHoursTolerancePreview();
+        showToast('Toleransi Jam Pulang harus bernilai 0 sampai 180 menit!', 'error');
+        if (tolPulangEl) tolPulangEl.focus();
+        return;
+      }
+
+      const tolMasukVal = Math.round(tolMasukRaw);
+      const tolPulangVal = Math.round(tolPulangRaw);
+      if (elById('setJamMasuk')) elById('setJamMasuk').value = inSiangVal;
+      if (elById('setJamPulang')) elById('setJamPulang').value = outSiangVal;
 
       const linkSlipVal = (elById('setLinkSlipGaji') ? elById('setLinkSlipGaji').value : (appState.settings.linkSlipGaji || '')).trim();
       const linkWaVal = (elById('setLinkWhatsApp') ? elById('setLinkWhatsApp').value : (appState.settings.linkWhatsApp || '')).trim();
 
       if (!appState.settings) appState.settings = {};
+      appState.settings.toleransiMenit = tolMasukVal;
+      appState.settings.toleransiPulangMenit = tolPulangVal;
       if (linkSlipVal) appState.settings.linkSlipGaji = linkSlipVal;
       if (linkWaVal) appState.settings.linkWhatsApp = linkWaVal;
       try {
@@ -16332,6 +16791,9 @@ _Pesan resmi dari Sistem Absen Boss. Mohon konfirmasi verifikasi pada aplikasi._
         Jam_Pulang_Siang_WITA: outSiangVal,
         Jam_Masuk_Malam_WITA: inMalamVal,
         Jam_Pulang_Malam_WITA: outMalamVal,
+        Toleransi_Menit: tolMasukVal,
+        Toleransi_Masuk_Menit: tolMasukVal,
+        Toleransi_Pulang_Menit: tolPulangVal,
         Tunjangan_Harian_Rp: Number(elById('setTunjanganHarian').value),
         Tarif_Lembur_Per_Jam_Rp: Number(elById('setTarifLembur').value),
         WA_Device_ID: elById('setWaDeviceId').value.trim(),
@@ -16344,7 +16806,8 @@ _Pesan resmi dari Sistem Absen Boss. Mohon konfirmasi verifikasi pada aplikasi._
       if (!res.success) { showToast(res.message || 'Gagal menyimpan pengaturan.', 'error'); return; }
       formsFilled = false;
       await syncAppData(true);
-      showToast(`Pengaturan Jam Shift & Tautan Eksternal berhasil disimpan!`, 'success');
+      updateWorkHoursTolerancePreview();
+      showToast(`Pengaturan Jam Shift, Toleransi (+${tolMasukVal}m / -${tolPulangVal}m) & Tautan berhasil disimpan!`, 'success');
     }
 
     // =========================================================================
@@ -17399,10 +17862,18 @@ _Pesan resmi dari Sistem Absen Boss. Mohon konfirmasi verifikasi pada aplikasi._
       const jamOut = currentSelectedShift === 'Malam' ? (st.jamPulangMalam || '05:00') : (st.jamPulangSiang || st.jamPulang || '17:00');
 
       const jad = elById('karyawanJadwalWita');
-      if (jad) jad.textContent = `Shift ${currentSelectedShift}: ${jamIn} - ${jamOut} WITA`;
+      const tolInKary = st.toleransiMenit != null ? st.toleransiMenit : 15;
+      const tolOutKary = st.toleransiPulangMenit != null ? st.toleransiPulangMenit : 15;
+      if (jad) {
+        jad.textContent = `Shift ${currentSelectedShift}: ${jamIn} - ${jamOut} WITA`;
+        jad.title = `Toleransi Masuk: +${tolInKary} mnt (s/d ${addMinutesToHm(jamIn, tolInKary)}) • Toleransi Pulang: -${tolOutKary} mnt (mulai ${addMinutesToHm(jamOut, -tolOutKary)})`;
+      }
 
       const lblShift = elById('labelJadwalShiftAktif');
-      if (lblShift) lblShift.textContent = `${jamIn} - ${jamOut} WITA`;
+      if (lblShift) {
+        lblShift.textContent = `${jamIn} - ${jamOut} WITA`;
+        lblShift.title = `Toleransi Masuk +${tolInKary}m • Toleransi Pulang -${tolOutKary}m`;
+      }
 
       const mobMasuk = elById('mobBtnMasuk');
       const mobPulang = elById('mobBtnPulang');
@@ -19665,7 +20136,9 @@ _Pesan resmi dari Sistem Absen Boss. Mohon konfirmasi verifikasi pada aplikasi._
       'updateSuperAdminMarkers', 'viewSelfieDetail', 'openSelfiePhotoModal', 'closeSelfiePhotoModal', 'registerSelfiePhoto', 'onSelfieImageLoaded', 'onSelfieImageError',
       'kirimManualIzinViaWa', 'kirimUlangIzinViaWa', 'openWhatsAppTarget',
       'handleAddAdminWaContact', 'handleDeleteAdminWaContact', 'populateIzinAdminDropdown',
-      'renderAdminWaSettingsList', 'findAdminWaObj', 'generateIzinWhatsappUrl', 'showWaFallbackModal', 'parseAdminWaList', 'parseWaInput'
+      'renderAdminWaSettingsList', 'findAdminWaObj', 'generateIzinWhatsappUrl', 'showWaFallbackModal', 'parseAdminWaList', 'parseWaInput',
+      'addMinutesToHm', 'checkIsEarlyCheckout', 'normalizeWorkTimeInput', 'normalizeToleranceInput', 'adjustToleranceMinutes', 'setTolerancePreset', 'updateWorkHoursTolerancePreview',
+      'normalizeMatrixSiteName', 'isMatrixSiteMatch', 'resolveUserDefaultSiteName', 'resolveMatrixAttendanceSitesForUser', 'findMatrixAttendanceForDay', 'resolveMatrixFilteredUsers'
     ];
     allFnNames.forEach(name => {
       try {
