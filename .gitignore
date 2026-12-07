@@ -1,0 +1,8 @@
+# Jangan pernah commit kredensial atau dependensi lokal ke GitHub!
+node_modules/
+.env
+.env.*
+.vercel
+*firebase-adminsdk*.json
+serviceAccountKey.json
+*.pem
