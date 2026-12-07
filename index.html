@@ -678,7 +678,7 @@
 
     /* Pengaturan Khusus Smartphone / Tablet (< 1024px) */
     @media (max-width: 1023px) {
-      html, body { overflow-y: auto !important; height: auto !important; }
+      html, body { overflow-y: auto !important; overflow-x: hidden !important; height: auto !important; }
       #absenBossRoot { overflow-y: visible !important; height: auto !important; position: relative !important; }
       #mainLayout.hidden { display: none !important; }
       #mainLayout:not(.hidden) { height: auto !important; display: block !important; overflow: visible !important; }
@@ -698,8 +698,29 @@
       }
       #sidebarNav.drawer-open { transform: translateX(0) !important; }
       
-      #absenBossRoot header { position: sticky; top: 0; z-index: 30; }
-      #absenBossRoot main { padding-bottom: 180px !important; }
+      /* Header Menu Atas Tetap Diam / Menempel di Atas Layar HP Saat Scroll (UI-UX-PRO-MAX) */
+      #absenBossRoot header {
+        position: fixed !important;
+        top: 0 !important;
+        left: 0 !important;
+        right: 0 !important;
+        width: 100% !important;
+        z-index: 40 !important;
+        background: rgba(255, 255, 255, 0.94) !important;
+        backdrop-filter: blur(18px) !important;
+        -webkit-backdrop-filter: blur(18px) !important;
+        border-bottom: 1px solid rgba(226, 232, 240, 0.92) !important;
+        box-shadow: 0 6px 22px -8px rgba(15, 23, 42, 0.12) !important;
+        padding-top: calc(0.625rem + env(safe-area-inset-top, 0px)) !important;
+        padding-bottom: 0.625rem !important;
+      }
+      #absenBossRoot main {
+        padding-top: calc(76px + env(safe-area-inset-top, 0px)) !important;
+        padding-bottom: calc(160px + env(safe-area-inset-bottom, 0px)) !important;
+      }
+      #topbarBtnAddEmp:not(.hidden) {
+        display: inline-flex;
+      }
       
       /* Floating Island Bottom Nav Bar (Ref Desain Foto) */
       #bottomMobileNav.hidden {
@@ -708,7 +729,7 @@
       #bottomMobileNav { 
         display: flex !important; 
         position: fixed; 
-        bottom: 12px !important; 
+        bottom: calc(12px + env(safe-area-inset-bottom, 0px)) !important; 
         left: 14px !important; 
         right: 14px !important;
         z-index: 45 !important;
@@ -1285,32 +1306,33 @@
     <div class="flex-1 flex flex-col min-h-screen overflow-hidden">
 
       <!-- TOPBAR NAVIGASI & PENCARIAN -->
-      <header class="bg-white/95 backdrop-blur-md border-b border-slate-200/80 px-4 sm:px-6 py-3 flex items-center justify-between flex-shrink-0 z-20 gap-3">
-        <div class="flex items-center gap-2.5 flex-1 max-w-xl">
-          <button class="lg:hidden flex items-center gap-1.5 px-3 h-10 bg-slate-100 hover:bg-indigo-50 text-slate-700 hover:text-indigo-700 rounded-xl text-xs font-bold transition-colors border border-slate-200/80 shrink-0" onclick="toggleMobileDrawer()" title="Buka Menu Navigasi" aria-label="Buka Menu Navigasi" type="button">
+      <header class="bg-white/95 backdrop-blur-md border-b border-slate-200/80 px-3 sm:px-6 py-3 flex items-center justify-between flex-shrink-0 z-20 gap-2 sm:gap-3">
+        <div class="flex items-center gap-2 sm:gap-2.5 flex-1 min-w-0 max-w-xl">
+          <button class="lg:hidden flex items-center justify-center gap-1.5 w-10 sm:w-auto sm:px-3 h-10 bg-slate-100 hover:bg-indigo-50 text-slate-700 hover:text-indigo-700 rounded-xl text-xs font-bold transition-colors border border-slate-200/80 shrink-0" onclick="toggleMobileDrawer()" title="Buka Menu Navigasi" aria-label="Buka Menu Navigasi" type="button">
             <i class="fa-solid fa-bars text-sm" aria-hidden="true"></i>
-            <span class="text-[11px] font-extrabold hidden xs:inline">Menu</span>
+            <span class="text-[11px] font-extrabold hidden sm:inline">Menu</span>
           </button>
           
-          <div class="relative w-full">
-            <i class="fa-solid fa-magnifying-glass absolute left-4 top-1/2 -translate-y-1/2 text-slate-400 text-xs pointer-events-none" aria-hidden="true"></i>
-            <input class="w-full h-10 pl-11 pr-4 bg-slate-50 border border-slate-200 rounded-full text-xs font-medium text-slate-800 placeholder:text-slate-400 focus:outline-none focus:border-indigo-600 focus:bg-white transition-colors" id="globalSearchInput" oninput="handleGlobalSearch(event)" placeholder="Cari nama karyawan, jabatan, site, atau status..." type="text" aria-label="Pencarian global" />
+          <div class="relative flex-1 min-w-0">
+            <i class="fa-solid fa-magnifying-glass absolute left-3.5 sm:left-4 top-1/2 -translate-y-1/2 text-slate-400 text-xs pointer-events-none" aria-hidden="true"></i>
+            <input class="w-full h-10 pl-10 sm:pl-11 pr-3 sm:pr-4 bg-slate-50 border border-slate-200 rounded-full text-xs font-medium text-slate-800 placeholder:text-slate-400 focus:outline-none focus:border-indigo-600 focus:bg-white transition-colors" id="globalSearchInput" oninput="handleGlobalSearch(event)" placeholder="Cari karyawan, site..." type="text" aria-label="Pencarian global" />
           </div>
         </div>
 
         <!-- TOOLBAR KANAN -->
-        <div class="flex items-center gap-2 sm:gap-2.5 shrink-0">
-          <button class="w-10 h-10 bg-slate-50 hover:bg-indigo-50 text-slate-600 hover:text-indigo-700 rounded-xl flex items-center justify-center transition-colors border border-slate-200/80" onclick="refreshDataManual()" title="Segarkan Data dari Database" aria-label="Segarkan Data dari Database">
+        <div class="flex items-center gap-1.5 sm:gap-2.5 shrink-0">
+          <button class="w-10 h-10 bg-slate-50 hover:bg-indigo-50 text-slate-600 hover:text-indigo-700 rounded-xl flex items-center justify-center transition-colors border border-slate-200/80 shrink-0" onclick="refreshDataManual()" title="Segarkan Data dari Database" aria-label="Segarkan Data dari Database">
             <i class="fa-solid fa-rotate text-xs" id="btnRefreshIcon" aria-hidden="true"></i>
           </button>
 
-          <button class="hidden md:flex items-center gap-2 px-4 h-10 bg-indigo-600 hover:bg-indigo-700 text-white rounded-xl text-xs font-bold shadow-md shadow-indigo-600/20 transition-colors" id="topbarBtnAddEmp" onclick="openModalKaryawan()" style="display: none !important;">
+          <button class="hidden md:flex items-center gap-1.5 sm:gap-2 px-3 sm:px-4 h-10 bg-indigo-600 hover:bg-indigo-700 text-white rounded-xl text-xs font-bold shadow-md shadow-indigo-600/20 transition-colors whitespace-nowrap shrink-0" id="topbarBtnAddEmp" onclick="openModalKaryawan()" style="display: none !important;">
             <i class="fa-solid fa-user-plus text-[11px]" aria-hidden="true"></i>
-            <span>Tambah Karyawan</span>
+            <span class="hidden sm:inline">Tambah Karyawan</span>
+            <span class="sm:hidden">Tambah</span>
           </button>
 
           <!-- TOMBOL KELUAR DI TOPBAR (MUDAH DIAKSES ADMIN & KARYAWAN) -->
-          <button class="flex items-center gap-1.5 px-3.5 h-10 bg-rose-50 hover:bg-rose-100 text-rose-700 rounded-xl text-xs font-bold border border-rose-200/80 transition-colors" onclick="confirmLogout()" title="Keluar dari Akun" aria-label="Keluar dari Akun">
+          <button class="flex items-center justify-center gap-1.5 w-10 sm:w-auto sm:px-3.5 h-10 bg-rose-50 hover:bg-rose-100 text-rose-700 rounded-xl text-xs font-bold border border-rose-200/80 transition-colors shrink-0" onclick="confirmLogout()" title="Keluar dari Akun" aria-label="Keluar dari Akun">
             <i class="fa-solid fa-arrow-right-from-bracket text-xs" aria-hidden="true"></i>
             <span class="hidden sm:inline">Keluar</span>
           </button>
@@ -10901,7 +10923,7 @@ const appState = {
         updateLemburStatusUI();
 
         if (!silent) {
-          const workCheck = isCurrentlyInWorkHours(wita.hm24, 'Siang');
+          const workCheck = isCurrentlyInWorkHours(wita.hm24);
           if (workCheck.inWorkHours) {
             showToast(`⚠️ Peringatan: Saat ini (${wita.hm24} WITA) masih dalam jam kerja reguler. Absen masuk lembur hanya diterima di luar jam kerja reguler!`, 'warning', 6000);
           } else {
@@ -17051,21 +17073,44 @@ _Pesan resmi dari Sistem Absen Boss. Mohon konfirmasi verifikasi pada aplikasi._
       }
     }
 
-    function isCurrentlyInWorkHours(currentHm, shiftToCheck) {
-      // JIKA HARI INI ADALAH LIBUR MASAL PERUSAHAAN:
-      // Karyawan diizinkan lembur kapan saja karena bukan jam kerja reguler kantor!
-      const wita = getWitaDateParts();
-      const checkShift = shiftToCheck || currentSelectedShift || 'Siang';
-      const lmToday = isDateLiburMasal(wita.dateIso, checkShift);
-      if (lmToday) {
-        return {
-          inWorkHours: false,
-          isLiburMasal: true,
-          holidayName: lmToday.nama || 'Libur Masal',
-          reason: `Hari ini (${wita.dateIso}) adalah Libur Masal (${lmToday.nama || 'Perusahaan'}). Absen lembur diizinkan penuh bebas jam kerja.`
-        };
+    function getUserRegularShiftForOvertime(user, currentHm) {
+      if (!user || !user.idUser) return null;
+      const uid = String(user.idUser);
+      const today = todayIso();
+      const yesterdayIso = typeof getYesterdayWitaIso === 'function' ? getYesterdayWitaIso() : '';
+      const allAtt = appState.attendanceToday || [];
+
+      // 1. Cek apakah karyawan sudah absen masuk Shift Siang atau Shift Malam hari ini
+      const todayReg = allAtt.find(a =>
+        String(a.idUser) === uid &&
+        a.tanggal === today &&
+        (a.shift === 'Siang' || a.shift === 'Malam') &&
+        a.jamMasuk !== '-'
+      );
+      if (todayReg) return todayReg;
+
+      // 2. Cek apakah karyawan masih berada dalam Shift Malam dari kemarin (lintas tengah malam)
+      if (yesterdayIso) {
+        const st = appState.settings || {};
+        const outMalam = st.jamPulangMalam || '07:00';
+        const mOutMalam = parseHmToMinutes(outMalam);
+        const curM = parseHmToMinutes(currentHm || getWitaDateParts().hm24);
+
+        const yestMalam = allAtt.find(a =>
+          String(a.idUser) === uid &&
+          a.tanggal === yesterdayIso &&
+          a.shift === 'Malam' &&
+          a.jamMasuk !== '-' &&
+          (a.jamPulang === '-' || curM < mOutMalam)
+        );
+        if (yestMalam) return yestMalam;
       }
 
+      return null;
+    }
+
+    function isCurrentlyInWorkHours(currentHm, shiftToCheck) {
+      const wita = getWitaDateParts();
       const st = appState.settings || {};
       const currentM = parseHmToMinutes(currentHm);
       
@@ -17079,6 +17124,37 @@ _Pesan resmi dari Sistem Absen Boss. Mohon konfirmasi verifikasi pada aplikasi._
       const mInMalam = parseHmToMinutes(inMalam);
       const mOutMalam = parseHmToMinutes(outMalam);
 
+      // Cek apakah karyawan memiliki presensi Shift Siang/Malam aktif
+      const regShiftRec = getUserRegularShiftForOvertime(appState.currentUser, currentHm);
+      const checkShift = regShiftRec
+        ? (regShiftRec.shift === 'Malam' ? 'Malam' : 'Siang')
+        : (shiftToCheck || currentSelectedShift || 'Siang');
+
+      // 1. JIKA HARI INI ADALAH LIBUR MASAL PERUSAHAAN:
+      // Karyawan diizinkan lembur kapan saja karena bukan jam kerja reguler kantor!
+      const lmToday = isDateLiburMasal(wita.dateIso, checkShift);
+      if (lmToday) {
+        return {
+          inWorkHours: false,
+          isLiburMasal: true,
+          holidayName: lmToday.nama || 'Libur Masal',
+          reason: `Hari ini (${wita.dateIso}) adalah Libur Masal (${lmToday.nama || 'Perusahaan'}). Absen lembur diizinkan penuh bebas jam kerja.`
+        };
+      }
+
+      // 2. JIKA KARYAWAN BELUM ABSEN SHIFT SIANG MAUPUN MALAM (PERGANTIAN SHIFT / PENYESUAIAN AREA KERJA):
+      // Tetap diperbolehkan melakukan absen lembur tanpa harus absen reguler terlebih dahulu.
+      if (!regShiftRec) {
+        return {
+          inWorkHours: false,
+          noRegularShiftYet: true,
+          currentHm: currentHm,
+          reason: 'Belum ada presensi Shift Siang/Malam hari ini (penyesuaian pergantian shift di area kerja). Absen lembur diizinkan.'
+        };
+      }
+
+      // 3. JIKA KARYAWAN SUDAH ABSEN SHIFT REGULER (SIANG / MALAM):
+      // Absen lembur di dalam jam kerja shift regulernya TETAP TIDAK DIPERBOLEHKAN.
       if (checkShift === 'Siang') {
         if (currentM >= mInSiang && currentM < mOutSiang) {
           return {
@@ -17102,7 +17178,7 @@ _Pesan resmi dari Sistem Absen Boss. Mohon konfirmasi verifikasi pada aplikasi._
         }
       }
 
-      return { inWorkHours: false, currentHm: currentHm };
+      return { inWorkHours: false, shift: checkShift, currentHm: currentHm };
     }
 
     function updateLemburWorkHoursIndicator() {
@@ -17134,7 +17210,7 @@ _Pesan resmi dari Sistem Absen Boss. Mohon konfirmasi verifikasi pada aplikasi._
       }
 
       const wita = getWitaDateParts();
-      const check = isCurrentlyInWorkHours(wita.hm24, currentSelectedShift);
+      const check = isCurrentlyInWorkHours(wita.hm24);
 
       if (check.isLiburMasal) {
         badge.innerHTML = `
@@ -17146,6 +17222,13 @@ _Pesan resmi dari Sistem Absen Boss. Mohon konfirmasi verifikasi pada aplikasi._
         badge.innerHTML = `
           <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-[10px] font-extrabold bg-rose-50 text-rose-700 border border-rose-200/90 shadow-2xs" title="${check.reason}">
             <i class="fa-solid fa-ban text-rose-500"></i> Masih Jam Kerja Reguler (${check.schedule})
+          </span>
+        `;
+      } else if (check.noRegularShiftYet) {
+        badge.innerHTML = `
+          <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-[10px] font-extrabold bg-emerald-50 text-emerald-700 border border-emerald-200/90 shadow-2xs" title="${check.reason}">
+            <span class="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span>
+            <i class="fa-solid fa-circle-check text-emerald-600"></i> Siap Lembur (Penyesuaian / Pergantian Shift)
           </span>
         `;
       } else {
@@ -20138,7 +20221,8 @@ _Pesan resmi dari Sistem Absen Boss. Mohon konfirmasi verifikasi pada aplikasi._
       'handleAddAdminWaContact', 'handleDeleteAdminWaContact', 'populateIzinAdminDropdown',
       'renderAdminWaSettingsList', 'findAdminWaObj', 'generateIzinWhatsappUrl', 'showWaFallbackModal', 'parseAdminWaList', 'parseWaInput',
       'addMinutesToHm', 'checkIsEarlyCheckout', 'normalizeWorkTimeInput', 'normalizeToleranceInput', 'adjustToleranceMinutes', 'setTolerancePreset', 'updateWorkHoursTolerancePreview',
-      'normalizeMatrixSiteName', 'isMatrixSiteMatch', 'resolveUserDefaultSiteName', 'resolveMatrixAttendanceSitesForUser', 'findMatrixAttendanceForDay', 'resolveMatrixFilteredUsers'
+      'normalizeMatrixSiteName', 'isMatrixSiteMatch', 'resolveUserDefaultSiteName', 'resolveMatrixAttendanceSitesForUser', 'findMatrixAttendanceForDay', 'resolveMatrixFilteredUsers',
+      'getUserRegularShiftForOvertime'
     ];
     allFnNames.forEach(name => {
       try {
