@@ -6218,12 +6218,56 @@
       getFirestore, collection, doc, getDoc, getDocs, setDoc, updateDoc, deleteDoc, query, where, orderBy, onSnapshot, limit, addDoc, writeBatch 
     } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-firestore.js";
     import { 
-      getAuth, signInWithEmailAndPassword, signOut, onAuthStateChanged 
+      getAuth, signInWithEmailAndPassword, signInWithCustomToken, signOut, onAuthStateChanged 
     } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-auth.js";
+
+    const SECURITY_API_BASE = '/api';
 
     let fbApp = null;
     let fbDb = null;
     let fbAuth = null;
+
+    function stripUserSecrets(rawUser) {
+      const copy = Object.assign({}, rawUser || {});
+      delete copy.Password;
+      delete copy.password;
+      delete copy.pass;
+      delete copy.Password_Hash;
+      return copy;
+    }
+
+    function waitForFirebaseAuthUser(timeoutMs = 3500) {
+      if (!fbAuth) return Promise.resolve(null);
+      if (fbAuth.currentUser) return Promise.resolve(fbAuth.currentUser);
+      return new Promise((resolve) => {
+        let done = false;
+        const timer = setTimeout(() => {
+          if (!done) { done = true; try { unsub(); } catch (e) {} resolve(fbAuth.currentUser || null); }
+        }, timeoutMs);
+        const unsub = onAuthStateChanged(fbAuth, (user) => {
+          if (!done) {
+            done = true;
+            clearTimeout(timer);
+            try { unsub(); } catch (e) {}
+            resolve(user || null);
+          }
+        });
+      });
+    }
+
+    async function fetchPublicSettingsFromApi() {
+      try {
+        const resp = await fetch(SECURITY_API_BASE + '/getPublicLoginConfig', {
+          method: 'GET',
+          cache: 'no-store'
+        });
+        const data = await resp.json().catch(() => null);
+        if (resp.ok && data && data.success && data.config) {
+          return data.config;
+        }
+      } catch (e) {}
+      return {};
+    }
 
     function initFirebaseEngine() {
       if (IS_PREVIEW) return false;
@@ -7574,157 +7618,43 @@
       switch (action) {
         case 'login': {
           const type = payload.type;
-          const clientDev = String(payload.deviceId || '').trim();
-
-          if (type === 'pin') {
-            const rawPin = String(payload.pin || '').trim();
-            const normInputPin = (/^\d+$/.test(rawPin) && rawPin.length < 6) ? rawPin.padStart(6, '0') : rawPin;
-            const snap = await getDocs(collection(fbDb, 'users'));
-            let matchedUser = null;
-            let otherBoundUser = null;
-
-            snap.forEach(d => {
-              const u = { docId: d.id, ...d.data() };
-              const status = String(u.Status_Aktif || u.status_aktif || u.status || 'Aktif').toLowerCase();
-              if (status !== 'aktif') return;
-              const devId = String(u.Device_ID || u.device_id || u.deviceId || '').trim();
-              if (clientDev && devId && devId === clientDev) {
-                otherBoundUser = u;
+          const endpoint = type === 'pin' ? '/loginWithPin' : '/loginAdmin';
+          const reqBody = type === 'pin'
+            ? {
+                pin: String(payload.pin || '').trim(),
+                deviceId: String(payload.deviceId || '').trim()
               }
-              const p = String(u.PIN || u.pin || '').trim();
-              const np = (/^\d+$/.test(p) && p.length < 6) ? p.padStart(6, '0') : p;
-              if (p === rawPin || np === normInputPin) {
-                matchedUser = u;
-              }
-            });
+            : {
+                username: String(payload.username || '').trim(),
+                password: String(payload.password || '').trim()
+              };
 
-            if (!matchedUser) {
-              return { success: false, message: 'PIN 6 digit tidak terdaftar di database Firestore!' };
-            }
+          const resp = await fetch(SECURITY_API_BASE + endpoint, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(reqBody)
+          });
+          const data = await resp.json().catch(() => ({
+            success: false,
+            message: 'Respons server autentikasi tidak valid.'
+          }));
 
-            const userRole = String(matchedUser.Role || matchedUser.role || 'Karyawan');
-            const userDev = String(matchedUser.Device_ID || matchedUser.device_id || matchedUser.deviceId || '');
-            if (userRole === 'Karyawan' && clientDev) {
-              if (otherBoundUser && (otherBoundUser.ID_User || otherBoundUser.idUser) !== (matchedUser.ID_User || matchedUser.idUser)) {
-                return {
-                  success: false,
-                  message: 'Akses Ditolak! HP ini sudah terikat dengan akun ' + (otherBoundUser.Nama_Lengkap || otherBoundUser.Nama || otherBoundUser.nama) + '. Titip absen di HP yang sama dilarang!'
-                };
-              }
-              if (userDev && userDev !== clientDev) {
-                return {
-                  success: false,
-                  message: 'Akses Ditolak! Akun Anda sudah terkunci di HP pribadi Anda sebelumnya. Hubungi Admin jika Anda berganti perangkat.'
-                };
-              }
-              if (!userDev) {
-                await updateDoc(doc(fbDb, 'users', matchedUser.docId), { Device_ID: clientDev });
-                matchedUser.Device_ID = clientDev;
-              }
-            }
-
+          if (!resp.ok || !data.success || !data.customToken) {
             return {
-              success: true,
-              token: 'fb-token-' + Date.now(),
-              user: mapUserHelper(matchedUser)
-            };
-          } else {
-            // Login Admin / SuperAdmin via Firebase Auth & Firestore (Hybrid)
-            const inputUser = String(payload.username || '').toLowerCase().trim();
-            const inputPass = String(payload.password || '').trim();
-
-            let authUser = null;
-            if (inputUser.includes('@')) {
-              try {
-                const cred = await signInWithEmailAndPassword(fbAuth, inputUser, inputPass);
-                authUser = cred.user;
-              } catch (authErr) {
-                console.warn('Firebase Auth notice:', authErr.message);
-              }
-            }
-
-            const snap = await getDocs(collection(fbDb, 'users'));
-            let matchedAdmin = null;
-
-            snap.forEach(d => {
-              const u = { docId: d.id, ...d.data() };
-              const un = String(u.Username || u.username || u.user || '').toLowerCase().trim();
-              const uid = String(u.ID_User || u.id_user || u.idUser || u.id || '').toLowerCase().trim();
-              const uEmail = String(u.Email || u.email || '').toLowerCase().trim();
-              const uPass = String(u.Password || u.password || u.pass || '').trim();
-
-              if ((un && un === inputUser) || (uid && uid === inputUser) || (uEmail && uEmail === inputUser)) {
-                if (authUser || (uPass && uPass === inputPass)) {
-                  matchedAdmin = u;
-                }
-              }
-            });
-
-            // PROTEKSI PERTAMA KALI DEPLOY: Jika koleksi users Firestore masih kosong sama sekali,
-            // otomatis inisialisasi akun SuperAdmin pertama dengan data login yang dimasukkan
-            if (snap.empty) {
-              const emailVal = inputUser.includes('@') ? inputUser : 'admin@aplikasi.com';
-              const unameVal = inputUser.includes('@') ? (inputUser.split('@')[0] || 'admin') : (inputUser || 'admin');
-              const autoAdmin = {
-                ID_User: 'USR-001',
-                Nama_Lengkap: 'Super Administrator',
-                Jabatan: 'Operational Director',
-                Role: 'SuperAdmin',
-                Username: unameVal,
-                Email: emailVal,
-                Password: inputPass || 'admin123',
-                PIN: '999999',
-                ID_Site_Default: 'SITE-01',
-                Status_Aktif: 'Aktif',
-                Device_ID: ''
-              };
-              try {
-                await setDoc(doc(fbDb, 'users', 'USR-001'), autoAdmin);
-                matchedAdmin = { docId: 'USR-001', ...autoAdmin };
-              } catch (seedErr) {
-                console.warn('Auto-seed initial admin failed:', seedErr);
-              }
-            }
-
-            // KASUS 2: Pengguna berhasil login di Firebase Authentication, tetapi dokumen profil Firestore belum ada
-            if (authUser && !matchedAdmin) {
-              const emailVal = authUser.email || inputUser;
-              const unameVal = emailVal.split('@')[0] || 'admin';
-              const docId = 'USR-' + (authUser.uid ? authUser.uid.substring(0, 6).toUpperCase() : '001');
-              const autoAdmin = {
-                ID_User: docId,
-                Nama_Lengkap: authUser.displayName || 'Super Administrator',
-                Jabatan: 'Operational Director',
-                Role: 'SuperAdmin',
-                Username: unameVal,
-                Email: emailVal,
-                Password: inputPass || '',
-                PIN: '999999',
-                ID_Site_Default: 'SITE-01',
-                Status_Aktif: 'Aktif',
-                Device_ID: ''
-              };
-              try {
-                await setDoc(doc(fbDb, 'users', docId), autoAdmin);
-                matchedAdmin = { docId: docId, ...autoAdmin };
-              } catch (seedErr) {
-                console.warn('Auto-create auth admin profile failed:', seedErr);
-              }
-            }
-
-            if (!matchedAdmin) {
-              return { 
-                success: false, 
-                message: 'ID/Username atau Password Admin tidak valid di Firebase! Pastikan akun terdaftar di koleksi users Firestore atau menu Firebase Authentication.' 
-              };
-            }
-
-            return {
-              success: true,
-              token: 'fb-admin-token-' + Date.now(),
-              user: mapUserHelper(matchedAdmin)
+              success: false,
+              isLocked: !!data.isLocked,
+              message: data.message || 'Login gagal. Periksa kembali kredensial Anda.'
             };
           }
+
+          const cred = await signInWithCustomToken(fbAuth, data.customToken);
+          const idToken = await cred.user.getIdToken();
+
+          return {
+            success: true,
+            token: idToken,
+            user: mapUserHelper(data.user)
+          };
         }
 
         case 'logout': {
@@ -7735,6 +7665,80 @@
         }
 
         case 'getInitialAppData': {
+          const authUser = await waitForFirebaseAuthUser();
+          if (!authUser) {
+            return {
+              authError: true,
+              success: false,
+              message: 'Sesi autentikasi berakhir. Silakan login kembali.'
+            };
+          }
+
+          const tokenResult = await authUser.getIdTokenResult();
+          const claimedRole = String(tokenResult.claims.role || (appState.currentUser && appState.currentUser.role) || 'Karyawan');
+          const myUserId = String(tokenResult.claims.idUser || authUser.uid || (appState.currentUser && appState.currentUser.idUser) || '');
+          const isAdminRole = claimedRole === 'Admin' || claimedRole === 'SuperAdmin';
+
+          const defaultSettings = {
+            Jam_Masuk_Siang_WITA: "08:00",
+            Jam_Pulang_Siang_WITA: "17:00",
+            Jam_Masuk_Malam_WITA: "20:00",
+            Jam_Pulang_Malam_WITA: "05:00",
+            Toleransi_Menit: 15,
+            Toleransi_Masuk_Menit: 15,
+            Toleransi_Pulang_Menit: 15,
+            Tunjangan_Harian_Rp: 50000,
+            Tarif_Lembur_Per_Jam_Rp: 25000
+          };
+
+          if (!isAdminRole) {
+            // MODE KARYAWAN AMAN: hanya memuat data milik sendiri + data operasional publik
+            const [myUserDoc, presensiSnap, izinSnap, sitesSnap, annSnap, chatSnap, publicSettings] = await Promise.all([
+              getDoc(doc(fbDb, 'users', myUserId)),
+              getDocs(query(collection(fbDb, 'presensi'), where('ID_User', '==', myUserId))),
+              getDocs(query(collection(fbDb, 'izin_cuti'), where('ID_User', '==', myUserId))),
+              getDocs(collection(fbDb, 'sites')),
+              getDocs(collection(fbDb, 'pengumuman')),
+              getDocs(collection(fbDb, 'diskusi')),
+              fetchPublicSettingsFromApi()
+            ]);
+
+            const users = myUserDoc.exists()
+              ? [stripUserSecrets({ ID_User: myUserDoc.id, ...myUserDoc.data() })]
+              : [];
+
+            const presensi = [];
+            presensiSnap.forEach(d => presensi.push({ ID_Absen: d.id, ...d.data() }));
+
+            const izinCuti = [];
+            izinSnap.forEach(d => izinCuti.push({ ID_Pengajuan: d.id, ...d.data() }));
+
+            const sites = [];
+            sitesSnap.forEach(d => sites.push({ ID_Site: d.id, ...d.data() }));
+
+            const pengumuman = [];
+            annSnap.forEach(d => pengumuman.push({ ID_Pengumuman: d.id, ...d.data() }));
+
+            const diskusi = [];
+            chatSnap.forEach(d => diskusi.push({ ID_Pesan: d.id, ...d.data() }));
+
+            const settings = (publicSettings && Object.keys(publicSettings).length > 0)
+              ? publicSettings
+              : defaultSettings;
+
+            return {
+              success: true,
+              users,
+              presensi,
+              izinCuti,
+              sites,
+              pengumuman,
+              diskusi,
+              settings
+            };
+          }
+
+          // MODE ADMIN / SUPERADMIN: akses operasional penuh, tetap membersihkan field Password
           const [usersSnap, presensiSnap, izinSnap, sitesSnap, annSnap, chatSnap, settingsDoc] = await Promise.all([
             getDocs(collection(fbDb, 'users')),
             getDocs(collection(fbDb, 'presensi')),
@@ -7746,7 +7750,7 @@
           ]);
 
           const users = [];
-          usersSnap.forEach(d => users.push({ ID_User: d.id, ...d.data() }));
+          usersSnap.forEach(d => users.push(stripUserSecrets({ ID_User: d.id, ...d.data() })));
 
           const presensi = [];
           presensiSnap.forEach(d => presensi.push({ ID_Absen: d.id, ...d.data() }));
@@ -7763,22 +7767,7 @@
           const diskusi = [];
           chatSnap.forEach(d => diskusi.push({ ID_Pesan: d.id, ...d.data() }));
 
-          let settings = {};
-          if (settingsDoc.exists()) {
-            settings = settingsDoc.data();
-          } else {
-            settings = {
-              Jam_Masuk_Siang_WITA: "08:00",
-              Jam_Pulang_Siang_WITA: "17:00",
-              Jam_Masuk_Malam_WITA: "20:00",
-              Jam_Pulang_Malam_WITA: "05:00",
-              Toleransi_Menit: 15,
-              Toleransi_Masuk_Menit: 15,
-              Toleransi_Pulang_Menit: 15,
-              Tunjangan_Harian_Rp: 50000,
-              Tarif_Lembur_Per_Jam_Rp: 25000
-            };
-          }
+          const settings = settingsDoc.exists() ? settingsDoc.data() : defaultSettings;
 
           return {
             success: true,
@@ -8296,14 +8285,26 @@
           return { success: true, message: 'Konfigurasi backup berhasil!' };
 
         case 'changePassword': {
-          const uDoc = await getDoc(doc(fbDb, 'users', payload.idUser));
-          if (!uDoc.exists()) return { success: false, message: 'User tidak ditemukan.' };
-          const uData = uDoc.data();
-          if (String(uData.Password) !== String(payload.oldPassword)) {
-            return { success: false, message: 'Password lama Anda tidak cocok!' };
+          const authUser = await waitForFirebaseAuthUser();
+          if (!authUser) {
+            return { success: false, message: 'Sesi autentikasi berakhir. Silakan login kembali.' };
           }
-          await updateDoc(doc(fbDb, 'users', payload.idUser), { Password: payload.newPassword });
-          return { success: true, message: 'Password berhasil diperbarui!' };
+          const idToken = await authUser.getIdToken();
+          const resp = await fetch(SECURITY_API_BASE + '/changeAdminPassword', {
+            method: 'POST',
+            headers: {
+              'Content-Type': 'application/json',
+              'Authorization': 'Bearer ' + idToken
+            },
+            body: JSON.stringify({
+              oldPassword: payload.oldPassword,
+              newPassword: payload.newPassword
+            })
+          });
+          return await resp.json().catch(() => ({
+            success: false,
+            message: 'Gagal memproses penggantian password.'
+          }));
         }
 
         case 'postDiskusi': {
@@ -8825,7 +8826,14 @@
     }
 
     function saveSession() {
-      try { localStorage.setItem(SESSION_KEY, JSON.stringify({ token: authToken, user: appState.currentUser })); } catch (e) {}
+      try {
+        const safeUser = appState.currentUser ? Object.assign({}, appState.currentUser) : null;
+        if (safeUser) {
+          delete safeUser.pin;
+          delete safeUser.password;
+        }
+        localStorage.setItem(SESSION_KEY, JSON.stringify({ token: authToken, user: safeUser }));
+      } catch (e) {}
     }
     function clearSession() { try { localStorage.removeItem(SESSION_KEY); } catch (e) {} }
     function forceLogout(msg) { logout(true); showToast(msg || 'Sesi berakhir, silakan login kembali.', 'error'); }
@@ -12497,12 +12505,7 @@ const appState = {
       try {
         const res = await callGAS('resetDeviceBinding', { idUser: idUser, deviceId: targetDeviceId || '' });
         
-        // Kompatibilitas ganda jika backend GAS memerlukan binding lewat login PIN untuk user baru
-        if (!isReset && u.role === 'Karyawan') {
-          try {
-            await callGAS('login', { type: 'pin', pin: u.pin, deviceId: targetDeviceId });
-          } catch (e) {}
-        }
+        // Device_ID sudah langsung diperbarui oleh resetDeviceBinding di Firestore tanpa mengganti sesi Auth Admin
 
         u.deviceId = targetDeviceId || '';
         renderEmployeesTable();
@@ -18399,25 +18402,20 @@ _Pesan resmi dari Sistem Absen Boss. Mohon konfirmasi verifikasi pada aplikasi._
       const cfg = getLoginConfig();
       applyLoginConfigToDOM(cfg);
 
-      // Proaktif sinkronkan konfigurasi login terbaru dari Firebase Firestore jika tersedia
-      if (typeof fbDb !== 'undefined' && fbDb) {
-        try {
-          const snap = await getDoc(doc(fbDb, 'settings', 'app_config'));
-          if (snap && snap.exists()) {
-            const data = snap.data();
-            if (data && data.Login_Config_JSON) {
-              const cloudCfg = typeof data.Login_Config_JSON === 'string'
-                ? JSON.parse(data.Login_Config_JSON)
-                : data.Login_Config_JSON;
-              if (cloudCfg && typeof cloudCfg === 'object') {
-                localStorage.setItem('absenBossLoginConfig', JSON.stringify(cloudCfg));
-                applyLoginConfigToDOM(cloudCfg);
-              }
-            }
+      // Proaktif sinkronkan konfigurasi tampilan login PUBLIK saja dari Vercel API (tanpa rahasia admin)
+      try {
+        const data = await fetchPublicSettingsFromApi();
+        if (data && data.Login_Config_JSON) {
+          const cloudCfg = typeof data.Login_Config_JSON === 'string'
+            ? JSON.parse(data.Login_Config_JSON)
+            : data.Login_Config_JSON;
+          if (cloudCfg && typeof cloudCfg === 'object') {
+            localStorage.setItem('absenBossLoginConfig', JSON.stringify(cloudCfg));
+            applyLoginConfigToDOM(cloudCfg);
           }
-        } catch (e) {
-          console.warn('Silent cloud login config check:', e);
         }
+      } catch (e) {
+        console.warn('Silent cloud login config check:', e);
       }
     }
 
@@ -20154,7 +20152,7 @@ _Pesan resmi dari Sistem Absen Boss. Mohon konfirmasi verifikasi pada aplikasi._
     // ============================================================================
     // EXPOSE FUNCTION KE WINDOW AGAR INLINE HTML ONCLICK / ONSUBMIT TETAP BERFUNGSI
     // ============================================================================
-    window.appState = appState;
+    // window.appState dinonaktifkan pada build aman agar state memori tidak terbuka di Console browser
     const allFnNames = [
       'actionApplyCustomDevice', 'actionLockRandomDevice', 'actionLockToCurrentDevice', 'actionResetDeviceBindingModal',
       'applyAppTheme', 'applyLoginConfigToDOM', 'applyRekapFilter', 'applyServerData', 'applyThemePreset', 'approveIzin',
