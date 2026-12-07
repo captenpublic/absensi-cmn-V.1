@@ -3,9 +3,6 @@
   "version": "2.5.1",
   "private": true,
   "description": "Absen Boss V2.5 — Vercel Serverless Auth & Public Config API",
-  "engines": {
-    "node": "20.x"
-  },
   "dependencies": {
     "bcryptjs": "^2.4.3",
     "firebase-admin": "^12.1.0"
