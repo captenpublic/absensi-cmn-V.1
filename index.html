@@ -7696,15 +7696,24 @@
           };
 
           if (!isAdminRole) {
-            // MODE KARYAWAN AMAN: hanya memuat data milik sendiri + data operasional publik
-            const [myUserDoc, presensiSnap, izinSnap, sitesSnap, annSnap, chatSnap, publicSettings] = await Promise.all([
+            // MODE KARYAWAN AMAN & ANTI-TIMEOUT:
+            // Tahap 1: dokumen ringan dulu (< 1 detik) agar tidak tersumbat payload foto Base64
+            const [myUserDoc, sitesSnap, publicSettings] = await Promise.all([
               getDoc(doc(fbDb, 'users', myUserId)),
-              getDocs(query(collection(fbDb, 'presensi'), where('ID_User', '==', myUserId))),
-              getDocs(query(collection(fbDb, 'izin_cuti'), where('ID_User', '==', myUserId))),
               getDocs(collection(fbDb, 'sites')),
-              getDocs(collection(fbDb, 'pengumuman')),
-              getDocs(collection(fbDb, 'diskusi')),
               fetchPublicSettingsFromApi()
+            ]);
+
+            // Tahap 2: data presensi & izin milik sendiri
+            const [presensiSnap, izinSnap] = await Promise.all([
+              getDocs(query(collection(fbDb, 'presensi'), where('ID_User', '==', myUserId))),
+              getDocs(query(collection(fbDb, 'izin_cuti'), where('ID_User', '==', myUserId)))
+            ]);
+
+            // Tahap 3: pengumuman & diskusi (jika jaringan HP sangat lambat, tidak memblokir absen)
+            const [annRes, chatRes] = await Promise.allSettled([
+              getDocs(collection(fbDb, 'pengumuman')),
+              getDocs(collection(fbDb, 'diskusi'))
             ]);
 
             const users = myUserDoc.exists()
@@ -7721,10 +7730,14 @@
             sitesSnap.forEach(d => sites.push({ ID_Site: d.id, ...d.data() }));
 
             const pengumuman = [];
-            annSnap.forEach(d => pengumuman.push({ ID_Pengumuman: d.id, ...d.data() }));
+            if (annRes.status === 'fulfilled') {
+              annRes.value.forEach(d => pengumuman.push({ ID_Pengumuman: d.id, ...d.data() }));
+            }
 
             const diskusi = [];
-            chatSnap.forEach(d => diskusi.push({ ID_Pesan: d.id, ...d.data() }));
+            if (chatRes.status === 'fulfilled') {
+              chatRes.value.forEach(d => diskusi.push({ ID_Pesan: d.id, ...d.data() }));
+            }
 
             const settings = (publicSettings && Object.keys(publicSettings).length > 0)
               ? publicSettings
@@ -7742,15 +7755,24 @@
             };
           }
 
-          // MODE ADMIN / SUPERADMIN: akses operasional penuh, tetap membersihkan field Password
-          const [usersSnap, presensiSnap, izinSnap, sitesSnap, annSnap, chatSnap, settingsDoc] = await Promise.all([
-            getDocs(collection(fbDb, 'users')),
-            getDocs(collection(fbDb, 'presensi')),
-            getDocs(collection(fbDb, 'izin_cuti')),
+          // MODE ADMIN / SUPERADMIN (BERTAHAP & ANTI-TIMEOUT 10 DETIK):
+          // Tahap 1: tarik dokumen ringan (settings, sites, users) DULU sebelum presensi (15+ MB foto selfie)
+          const [settingsDoc, sitesSnap, usersSnap] = await Promise.all([
+            getDoc(doc(fbDb, 'settings', 'app_config')),
             getDocs(collection(fbDb, 'sites')),
+            getDocs(collection(fbDb, 'users'))
+          ]);
+
+          // Tahap 2: tarik koleksi presensi & izin_cuti setelah jalur Firestore selesai handshake
+          const [presensiSnap, izinSnap] = await Promise.all([
+            getDocs(collection(fbDb, 'presensi')),
+            getDocs(collection(fbDb, 'izin_cuti'))
+          ]);
+
+          // Tahap 3: tarik pengumuman & diskusi secara terpisah agar tidak menyumbat stream
+          const [annRes, chatRes] = await Promise.allSettled([
             getDocs(collection(fbDb, 'pengumuman')),
-            getDocs(collection(fbDb, 'diskusi')),
-            getDoc(doc(fbDb, 'settings', 'app_config'))
+            getDocs(collection(fbDb, 'diskusi'))
           ]);
 
           const users = [];
@@ -7766,10 +7788,14 @@
           sitesSnap.forEach(d => sites.push({ ID_Site: d.id, ...d.data() }));
 
           const pengumuman = [];
-          annSnap.forEach(d => pengumuman.push({ ID_Pengumuman: d.id, ...d.data() }));
+          if (annRes.status === 'fulfilled') {
+            annRes.value.forEach(d => pengumuman.push({ ID_Pengumuman: d.id, ...d.data() }));
+          }
 
           const diskusi = [];
-          chatSnap.forEach(d => diskusi.push({ ID_Pesan: d.id, ...d.data() }));
+          if (chatRes.status === 'fulfilled') {
+            chatRes.value.forEach(d => diskusi.push({ ID_Pesan: d.id, ...d.data() }));
+          }
 
           const settings = settingsDoc.exists() ? settingsDoc.data() : defaultSettings;
 
