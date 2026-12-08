@@ -7648,7 +7648,7 @@
           }
 
           const cred = await signInWithCustomToken(fbAuth, data.customToken);
-          const idToken = await cred.user.getIdToken();
+          const idToken = await cred.user.getIdToken(true);
 
           return {
             success: true,
@@ -7676,7 +7676,7 @@
 
           const tokenResult = await authUser.getIdTokenResult();
           const claimedRole = String(tokenResult.claims.role || (appState.currentUser && appState.currentUser.role) || 'Karyawan');
-          const myUserId = String(tokenResult.claims.idUser || authUser.uid || (appState.currentUser && appState.currentUser.idUser) || '');
+          const myUserId = String(authUser.uid || tokenResult.claims.idUser || (appState.currentUser && appState.currentUser.idUser) || '');
           const isAdminRole = claimedRole === 'Admin' || claimedRole === 'SuperAdmin';
 
           const defaultSettings = {
@@ -8797,11 +8797,17 @@
       }
     }
 
+    let lastSyncErrorMessage = '';
     async function syncAppData(silent) {
       if (!authToken) return false;
+      lastSyncErrorMessage = '';
       const res = await callGAS('getInitialAppData');
-      if (res.authError) { forceLogout(res.message); return false; }
-      if (!res.success) { if (!silent) showToast(res.message || 'Gagal sinkronisasi data.', 'error'); return false; }
+      if (res.authError) { lastSyncErrorMessage = res.message || ''; forceLogout(res.message); return false; }
+      if (!res.success) {
+        lastSyncErrorMessage = res.message || 'Gagal sinkronisasi data dari Firebase.';
+        if (!silent) showToast(lastSyncErrorMessage, 'error');
+        return false;
+      }
       try {
         applyServerData(res);
         populateSiteDropdowns();
@@ -8819,7 +8825,7 @@
       const icon = elById('btnRefreshIcon');
       if (icon) icon.classList.add('fa-spin');
       if (typeof renderDashboardTableSkeleton === 'function') renderDashboardTableSkeleton();
-      showToast('Menyinkronkan data dengan Google Sheets...', 'info');
+      showToast('Menyinkronkan data dengan Firebase...', 'info');
       const ok = await syncAppData(false);
       if (icon) icon.classList.remove('fa-spin');
       if (ok) showToast('Data berhasil diperbarui!', 'success');
@@ -8847,7 +8853,7 @@
         if (u && u.role === 'Karyawan') {
           getGpsPosition().then(p => { evaluateGps(p.coords.latitude, p.coords.longitude, p.coords.accuracy); pingPosition(); }).catch(() => {});
         }
-      }, 30000);
+      }, 180000);
     }
 
     function stopAutoSync() { if (autoSyncTimer) { clearInterval(autoSyncTimer); autoSyncTimer = null; } }
@@ -15310,7 +15316,7 @@ const appState = {
         const ok = await syncAppData(false);
         if (!ok) {
           authToken = null; appState.currentUser = null;
-          setLoginError('Login berhasil tetapi gagal memuat data awal dari Google Sheets. Coba muat ulang halaman.');
+          setLoginError(lastSyncErrorMessage || 'Login berhasil tetapi gagal memuat data awal dari Firebase. Periksa koneksi atau coba muat ulang halaman.');
           return;
         }
         setLoginError('');
