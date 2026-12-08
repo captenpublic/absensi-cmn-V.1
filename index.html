@@ -6213,13 +6213,13 @@
     // ============================================================================
     // FIREBASE MODULAR SDK IMPORT & ENGINE INITIALIZATION
     // ============================================================================
-    import { initializeApp } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-app.js";
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js";
     import { 
       getFirestore, initializeFirestore, collection, doc, getDoc, getDocs, setDoc, updateDoc, deleteDoc, query, where, orderBy, onSnapshot, limit, addDoc, writeBatch 
-    } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-firestore.js";
+    } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js";
     import { 
       getAuth, signInWithEmailAndPassword, signInWithCustomToken, signOut, onAuthStateChanged 
-    } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-auth.js";
+    } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js";
 
     const SECURITY_API_BASE = '/api';
 
@@ -6255,9 +6255,10 @@
       });
     }
 
-    async function fetchPublicSettingsFromApi() {
+    async function fetchPublicSettingsFromApi(lite = false) {
       try {
-        const resp = await fetch(SECURITY_API_BASE + '/getPublicLoginConfig', {
+        const url = SECURITY_API_BASE + '/getPublicLoginConfig' + (lite ? '?lite=1' : '');
+        const resp = await fetch(url, {
           method: 'GET',
           cache: 'no-store'
         });
@@ -6267,6 +6268,23 @@
         }
       } catch (e) {}
       return {};
+    }
+
+    async function withFirestoreRetry(fn, retries = 1, delayMs = 700) {
+      let lastErr = null;
+      for (let attempt = 0; attempt <= retries; attempt++) {
+        try {
+          return await fn();
+        } catch (err) {
+          lastErr = err;
+          const msg = String((err && err.message) || err || '').toLowerCase();
+          const code = String((err && err.code) || '').toLowerCase();
+          const isTransient = code === 'unavailable' || msg.includes('offline') || msg.includes('transport') || msg.includes('network');
+          if (!isTransient || attempt === retries) throw err;
+          await new Promise(r => setTimeout(r, delayMs * (attempt + 1)));
+        }
+      }
+      throw lastErr;
     }
 
     function initFirebaseEngine() {
@@ -7652,7 +7670,7 @@
           }
 
           const cred = await signInWithCustomToken(fbAuth, data.customToken);
-          const idToken = await cred.user.getIdToken(true);
+          const idToken = await cred.user.getIdToken();
 
           return {
             success: true,
@@ -7696,29 +7714,34 @@
           };
 
           if (!isAdminRole) {
-            // MODE KARYAWAN AMAN & ANTI-TIMEOUT:
-            // Tahap 1: dokumen ringan dulu (< 1 detik) agar tidak tersumbat payload foto Base64
-            const [myUserDoc, sitesSnap, publicSettings] = await Promise.all([
-              getDoc(doc(fbDb, 'users', myUserId)),
-              getDocs(collection(fbDb, 'sites')),
-              fetchPublicSettingsFromApi()
+            // MODE KARYAWAN CEPAT & AMAN:
+            // Muat data inti secara paralel dalam 1 langkah (settings ?lite=1 tanpa background Base64),
+            // sementara pengumuman & diskusi menyusul di latar belakang agar Portal langsung terbuka!
+            const hasFreshProfile = !!(appState.currentUser && String(appState.currentUser.idUser) === myUserId && appState.currentUser.pin);
+            const [myUserDocRes, sitesSnap, presensiSnap, izinSnap, publicSettings] = await Promise.all([
+              hasFreshProfile
+                ? Promise.resolve(null)
+                : withFirestoreRetry(() => getDoc(doc(fbDb, 'users', myUserId)), 1).catch(() => null),
+              withFirestoreRetry(() => getDocs(collection(fbDb, 'sites')), 1),
+              withFirestoreRetry(() => getDocs(query(collection(fbDb, 'presensi'), where('ID_User', '==', myUserId))), 1),
+              withFirestoreRetry(() => getDocs(query(collection(fbDb, 'izin_cuti'), where('ID_User', '==', myUserId))), 1),
+              fetchPublicSettingsFromApi(true)
             ]);
 
-            // Tahap 2: data presensi & izin milik sendiri
-            const [presensiSnap, izinSnap] = await Promise.all([
-              getDocs(query(collection(fbDb, 'presensi'), where('ID_User', '==', myUserId))),
-              getDocs(query(collection(fbDb, 'izin_cuti'), where('ID_User', '==', myUserId)))
-            ]);
-
-            // Tahap 3: pengumuman & diskusi (jika jaringan HP sangat lambat, tidak memblokir absen)
-            const [annRes, chatRes] = await Promise.allSettled([
-              getDocs(collection(fbDb, 'pengumuman')),
-              getDocs(collection(fbDb, 'diskusi'))
-            ]);
-
-            const users = myUserDoc.exists()
-              ? [stripUserSecrets({ ID_User: myUserDoc.id, ...myUserDoc.data() })]
-              : [];
+            const users = (myUserDocRes && myUserDocRes.exists())
+              ? [stripUserSecrets({ ID_User: myUserDocRes.id, ...myUserDocRes.data() })]
+              : (appState.currentUser ? [stripUserSecrets({
+                  ID_User: appState.currentUser.idUser,
+                  Nama_Lengkap: appState.currentUser.nama,
+                  Jabatan: appState.currentUser.jabatan,
+                  Role: appState.currentUser.role,
+                  Username: appState.currentUser.username,
+                  PIN: appState.currentUser.pin || '',
+                  ID_Site_Default: appState.currentUser.siteId || '',
+                  Foto_Profil_URL: appState.currentUser.foto || DEFAULT_AVATAR,
+                  Status_Aktif: 'Aktif',
+                  Device_ID: appState.currentUser.deviceId || ''
+                })] : []);
 
             const presensi = [];
             presensiSnap.forEach(d => presensi.push({ ID_Absen: d.id, ...d.data() }));
@@ -7729,50 +7752,35 @@
             const sites = [];
             sitesSnap.forEach(d => sites.push({ ID_Site: d.id, ...d.data() }));
 
-            const pengumuman = [];
-            if (annRes.status === 'fulfilled') {
-              annRes.value.forEach(d => pengumuman.push({ ID_Pengumuman: d.id, ...d.data() }));
-            }
-
-            const diskusi = [];
-            if (chatRes.status === 'fulfilled') {
-              chatRes.value.forEach(d => diskusi.push({ ID_Pesan: d.id, ...d.data() }));
-            }
-
             const settings = (publicSettings && Object.keys(publicSettings).length > 0)
               ? publicSettings
               : defaultSettings;
 
             return {
               success: true,
+              deferredComm: true,
               users,
               presensi,
               izinCuti,
               sites,
-              pengumuman,
-              diskusi,
+              pengumuman: null,
+              diskusi: null,
               settings
             };
           }
 
-          // MODE ADMIN / SUPERADMIN (BERTAHAP & ANTI-TIMEOUT 10 DETIK):
-          // Tahap 1: tarik dokumen ringan (settings, sites, users) DULU sebelum presensi (15+ MB foto selfie)
+          // MODE ADMIN / SUPERADMIN (CEPAT + ANTI-TIMEOUT):
+          // Tahap 1: dokumen ringan (settings, sites, users) DULU sebelum presensi besar
           const [settingsDoc, sitesSnap, usersSnap] = await Promise.all([
-            getDoc(doc(fbDb, 'settings', 'app_config')),
-            getDocs(collection(fbDb, 'sites')),
-            getDocs(collection(fbDb, 'users'))
+            withFirestoreRetry(() => getDoc(doc(fbDb, 'settings', 'app_config')), 1),
+            withFirestoreRetry(() => getDocs(collection(fbDb, 'sites')), 1),
+            withFirestoreRetry(() => getDocs(collection(fbDb, 'users')), 1)
           ]);
 
-          // Tahap 2: tarik koleksi presensi & izin_cuti setelah jalur Firestore selesai handshake
+          // Tahap 2: presensi & izin_cuti (pengumuman & diskusi menyusul di latar belakang)
           const [presensiSnap, izinSnap] = await Promise.all([
-            getDocs(collection(fbDb, 'presensi')),
-            getDocs(collection(fbDb, 'izin_cuti'))
-          ]);
-
-          // Tahap 3: tarik pengumuman & diskusi secara terpisah agar tidak menyumbat stream
-          const [annRes, chatRes] = await Promise.allSettled([
-            getDocs(collection(fbDb, 'pengumuman')),
-            getDocs(collection(fbDb, 'diskusi'))
+            withFirestoreRetry(() => getDocs(collection(fbDb, 'presensi')), 1),
+            withFirestoreRetry(() => getDocs(collection(fbDb, 'izin_cuti')), 1)
           ]);
 
           const users = [];
@@ -7787,26 +7795,17 @@
           const sites = [];
           sitesSnap.forEach(d => sites.push({ ID_Site: d.id, ...d.data() }));
 
-          const pengumuman = [];
-          if (annRes.status === 'fulfilled') {
-            annRes.value.forEach(d => pengumuman.push({ ID_Pengumuman: d.id, ...d.data() }));
-          }
-
-          const diskusi = [];
-          if (chatRes.status === 'fulfilled') {
-            chatRes.value.forEach(d => diskusi.push({ ID_Pesan: d.id, ...d.data() }));
-          }
-
           const settings = settingsDoc.exists() ? settingsDoc.data() : defaultSettings;
 
           return {
             success: true,
+            deferredComm: true,
             users,
             presensi,
             izinCuti,
             sites,
-            pengumuman,
-            diskusi,
+            pengumuman: null,
+            diskusi: null,
             settings
           };
         }
@@ -8666,61 +8665,100 @@
           lampiranUrl: safeUrl(r.Link_Lampiran_Drive), status: String(r.Status_Approval || 'Pending'), approvedBy: esc(r.Approved_By)
         };
       }).reverse();
-      appState.pengumuman = (d.pengumuman || []).map(r => {
-        const rawFile = String(r.Link_File_Drive || '').trim();
-        const rawThumb = String(r.Thumbnail_URL || '').trim();
-        const isGambar = String(r.Tipe_File || '').toLowerCase() === 'gambar';
-        const fileLink = rawFile;
-        const thumbLink = rawThumb || (isGambar ? rawFile : '');
-        return {
-          id: String(r.ID_Pengumuman), waktu: String(r.Waktu_WITA).substring(0, 16), pembuat: esc(r.Pembuat), judul: esc(r.Judul), isi: esc(r.Isi_Pesan),
-          tipe: String(r.Tipe_File || ''), fileUrl: fileLink, thumbnailUrl: thumbLink, rawDriveUrl: rawFile
-        };
-      }).reverse();
+      function applyAnnouncementsPayload(rawList) {
+        appState.pengumuman = (rawList || []).map(r => {
+          const rawFile = String(r.Link_File_Drive || '').trim();
+          const rawThumb = String(r.Thumbnail_URL || '').trim();
+          const isGambar = String(r.Tipe_File || '').toLowerCase() === 'gambar';
+          const fileLink = rawFile;
+          const thumbLink = rawThumb || (isGambar ? rawFile : '');
+          return {
+            id: String(r.ID_Pengumuman), waktu: String(r.Waktu_WITA).substring(0, 16), pembuat: esc(r.Pembuat), judul: esc(r.Judul), isi: esc(r.Isi_Pesan),
+            tipe: String(r.Tipe_File || ''), fileUrl: fileLink, thumbnailUrl: thumbLink, rawDriveUrl: rawFile
+          };
+        }).reverse();
 
-      // Filter pengumuman yang sudah dihapus oleh pengguna
-      try {
-        const delList = JSON.parse(localStorage.getItem('absenBossDeletedAnnouncements') || '[]');
-        if (Array.isArray(delList) && delList.length) {
-          const delSet = new Set(delList);
-          appState.pengumuman = appState.pengumuman.filter(a => !delSet.has(a.id));
-        }
-      } catch (err) {}
+        // Filter pengumuman yang sudah dihapus oleh pengguna
+        try {
+          const delList = JSON.parse(localStorage.getItem('absenBossDeletedAnnouncements') || '[]');
+          if (Array.isArray(delList) && delList.length) {
+            const delSet = new Set(delList);
+            appState.pengumuman = appState.pengumuman.filter(a => !delSet.has(a.id));
+          }
+        } catch (err) {}
 
-      // Gabungkan pengumuman lokal baru jika ada
-      try {
-        const localAnn = JSON.parse(localStorage.getItem('absenBossCustomAnnouncements') || '[]');
-        if (Array.isArray(localAnn) && localAnn.length) {
-          localAnn.forEach(la => {
-            if (!appState.pengumuman.some(a => a.id === la.id)) {
-              appState.pengumuman.unshift(la);
+        // Gabungkan pengumuman lokal baru jika ada
+        try {
+          const localAnn = JSON.parse(localStorage.getItem('absenBossCustomAnnouncements') || '[]');
+          if (Array.isArray(localAnn) && localAnn.length) {
+            localAnn.forEach(la => {
+              if (!appState.pengumuman.some(a => a.id === la.id)) {
+                appState.pengumuman.unshift(la);
+              }
+            });
+          }
+        } catch (err) {}
+
+        // Terapkan penyesuaian edit pengumuman lokal jika ada
+        try {
+          const editedMap = JSON.parse(localStorage.getItem('absenBossEditedAnnouncements') || '{}');
+          if (editedMap && typeof editedMap === 'object') {
+            appState.pengumuman = appState.pengumuman.map(a => {
+              if (editedMap[a.id]) {
+                return { ...a, ...editedMap[a.id] };
+              }
+              return a;
+            });
+          }
+        } catch (err) {}
+      }
+
+      function applyDiskusiPayload(rawList) {
+        appState.diskusi = (rawList || []).map(r => {
+          const idU = String(r.ID_User || '');
+          const u = userById.get(idU);
+          const fotoLive = (u && u.foto && u.foto !== DEFAULT_AVATAR) ? u.foto : (safeUrl(r.Foto_Profil) || DEFAULT_AVATAR);
+          return {
+            id: String(r.ID_Pesan), waktu: hm(r.Waktu_WITA), idUser: idU,
+            nama: (u && u.nama) ? u.nama : esc(r.Nama_Pengirim), role: (u && u.role) ? u.role : String(r.Role),
+            foto: fotoLive, teks: esc(r.Pesan)
+          };
+        });
+      }
+
+      if (Array.isArray(d.pengumuman)) {
+        applyAnnouncementsPayload(d.pengumuman);
+      }
+      if (Array.isArray(d.diskusi)) {
+        applyDiskusiPayload(d.diskusi);
+      }
+
+      // Muat pengumuman & diskusi secara non-blocking di latar belakang agar portal langsung terbuka cepat
+      if (d.deferredComm && fbDb && !IS_PREVIEW) {
+        if (!window._absenBossCommLoading) {
+          window._absenBossCommLoading = true;
+          Promise.allSettled([
+            withFirestoreRetry(() => getDocs(collection(fbDb, 'pengumuman')), 1),
+            withFirestoreRetry(() => getDocs(collection(fbDb, 'diskusi')), 1)
+          ]).then(([annRes, chatRes]) => {
+            if (!authToken) return;
+            if (annRes.status === 'fulfilled') {
+              const annRows = [];
+              annRes.value.forEach(docItem => annRows.push({ ID_Pengumuman: docItem.id, ...docItem.data() }));
+              applyAnnouncementsPayload(annRows);
+              try { renderAnnouncementFeed(); } catch (e) {}
             }
+            if (chatRes.status === 'fulfilled') {
+              const chatRows = [];
+              chatRes.value.forEach(docItem => chatRows.push({ ID_Pesan: docItem.id, ...docItem.data() }));
+              applyDiskusiPayload(chatRows);
+              try { renderChatMessages(); } catch (e) {}
+            }
+          }).finally(() => {
+            window._absenBossCommLoading = false;
           });
         }
-      } catch (err) {}
-
-      // Terapkan penyesuaian edit pengumuman lokal jika ada
-      try {
-        const editedMap = JSON.parse(localStorage.getItem('absenBossEditedAnnouncements') || '{}');
-        if (editedMap && typeof editedMap === 'object') {
-          appState.pengumuman = appState.pengumuman.map(a => {
-            if (editedMap[a.id]) {
-              return { ...a, ...editedMap[a.id] };
-            }
-            return a;
-          });
-        }
-      } catch (err) {}
-      appState.diskusi = (d.diskusi || []).map(r => {
-        const idU = String(r.ID_User || '');
-        const u = userById.get(idU);
-        const fotoLive = (u && u.foto && u.foto !== DEFAULT_AVATAR) ? u.foto : (safeUrl(r.Foto_Profil) || DEFAULT_AVATAR);
-        return {
-          id: String(r.ID_Pesan), waktu: hm(r.Waktu_WITA), idUser: idU,
-          nama: (u && u.nama) ? u.nama : esc(r.Nama_Pengirim), role: (u && u.role) ? u.role : String(r.Role),
-          foto: fotoLive, teks: esc(r.Pesan)
-        };
-      });
+      }
       const s = d.settings || {};
       const masukSiang = hm(s.Jam_Masuk_Siang_WITA) || hm(s.Jam_Masuk_WITA) || '08:00';
       const pulangSiang = hm(s.Jam_Pulang_Siang_WITA) || hm(s.Jam_Pulang_WITA) || '17:00';
@@ -8912,7 +8950,7 @@
       }
       authToken = s.token; appState.currentUser = s.user;
       const ok = await syncAppData(true);
-      if (ok) { 
+      if (ok && appState.currentUser) { 
         completeUserLogin(appState.currentUser); 
         startAutoSync(); 
       } else { 
