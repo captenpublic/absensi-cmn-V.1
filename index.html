@@ -6215,7 +6215,7 @@
     // ============================================================================
     import { initializeApp } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-app.js";
     import { 
-      getFirestore, collection, doc, getDoc, getDocs, setDoc, updateDoc, deleteDoc, query, where, orderBy, onSnapshot, limit, addDoc, writeBatch 
+      getFirestore, initializeFirestore, collection, doc, getDoc, getDocs, setDoc, updateDoc, deleteDoc, query, where, orderBy, onSnapshot, limit, addDoc, writeBatch 
     } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-firestore.js";
     import { 
       getAuth, signInWithEmailAndPassword, signInWithCustomToken, signOut, onAuthStateChanged 
@@ -6278,7 +6278,11 @@
             return false;
           }
           fbApp = initializeApp(firebaseConfig);
-          fbDb = getFirestore(fbApp);
+          try {
+            fbDb = initializeFirestore(fbApp, { experimentalAutoDetectLongPolling: true });
+          } catch (fsInitErr) {
+            fbDb = getFirestore(fbApp);
+          }
           fbAuth = getAuth(fbApp);
           return true;
         } catch (e) {
@@ -8846,6 +8850,10 @@
 
     function startAutoSync() {
       stopAutoSync();
+      const u0 = appState.currentUser;
+      // Hemat kuota Firebase Spark (50.000 reads/hari): Admin 10 menit, Karyawan 5 menit
+      // (Tombol Refresh manual & aksi absen/izin/chat tetap sinkron instan kapan saja)
+      const intervalMs = (u0 && (u0.role === 'Admin' || u0.role === 'SuperAdmin')) ? 600000 : 300000;
       autoSyncTimer = setInterval(() => {
         if (!authToken || document.hidden) return;
         syncAppData(true);
@@ -8853,7 +8861,7 @@
         if (u && u.role === 'Karyawan') {
           getGpsPosition().then(p => { evaluateGps(p.coords.latitude, p.coords.longitude, p.coords.accuracy); pingPosition(); }).catch(() => {});
         }
-      }, 180000);
+      }, intervalMs);
     }
 
     function stopAutoSync() { if (autoSyncTimer) { clearInterval(autoSyncTimer); autoSyncTimer = null; } }
