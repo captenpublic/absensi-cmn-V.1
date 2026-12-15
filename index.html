@@ -5836,6 +5836,18 @@
           <span id="annCurrentDocText" class="text-[10px] text-indigo-600 font-bold block mt-1 hidden"></span>
         </div>
 
+        <!-- LINK VIDEO YOUTUBE / TIKTOK -->
+        <div class="p-3.5 bg-slate-50 rounded-2xl border border-slate-200/80 space-y-1.5">
+          <div class="flex items-center justify-between">
+            <label for="annVideoUrl" class="block font-bold text-slate-700 text-xs flex items-center gap-1.5">
+              <i class="fa-brands fa-youtube text-rose-600"></i> Link Video YouTube / TikTok
+            </label>
+            <span class="text-[10px] text-slate-400 font-medium">Opsional</span>
+          </div>
+          <input class="w-full p-2.5 bg-white border border-slate-200 rounded-xl text-xs font-medium text-slate-800 focus:outline-none focus:border-indigo-600" id="annVideoUrl" placeholder="Tempel link YouTube (youtu.be / shorts) atau TikTok (/video/...)..." type="url" />
+          <p class="text-[10px] text-slate-400 leading-snug">Untuk TikTok agar bisa langsung diputar di halaman siaran, gunakan link penuh yang berisi <code class="text-slate-600">/video/...</code> (salin tautan dari browser).</p>
+        </div>
+
         <div class="flex items-center justify-end gap-2 pt-3 border-t border-slate-100">
           <button class="px-4 py-2 bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold rounded-full transition active:scale-95" onclick="closeCreateAnnouncementModal()" type="button">Batal</button>
           <button class="pill-btn-primary px-5 py-2 font-bold text-xs shadow-md transition-all active:scale-95 flex items-center gap-1.5" id="btnSubmitAnnouncement" type="submit">
@@ -7533,7 +7545,8 @@
             Isi_Pesan: payload.isi,
             Tipe_File: payload.tipe || 'Teks',
             Link_File_Drive: payload.fileUrl || '',
-            Thumbnail_URL: payload.thumbnailUrl || ''
+            Thumbnail_URL: payload.thumbnailUrl || '',
+            Video_URL: payload.videoUrl || ''
           };
           previewDB.pengumuman.unshift(rec);
           return { success: true, message: 'Pengumuman resmi berhasil disiarkan!' };
@@ -8361,7 +8374,8 @@
             Isi_Pesan: payload.isi,
             Tipe_File: payload.tipe || 'Teks',
             Link_File_Drive: payload.fileUrl || '',
-            Thumbnail_URL: payload.thumbnailUrl || ''
+            Thumbnail_URL: payload.thumbnailUrl || '',
+            Video_URL: payload.videoUrl || ''
           };
           await setDoc(doc(fbDb, 'pengumuman', idAnn), rec);
           return { success: true, message: 'Pengumuman resmi berhasil disiarkan!' };
@@ -8375,6 +8389,7 @@
           };
           if (payload.thumbnailUrl !== undefined) updateObj.Thumbnail_URL = payload.thumbnailUrl;
           if (payload.fileUrl !== undefined) updateObj.Link_File_Drive = payload.fileUrl;
+          if (payload.videoUrl !== undefined) updateObj.Video_URL = payload.videoUrl;
           await updateDoc(doc(fbDb, 'pengumuman', idAnn), updateObj);
           return { success: true, message: 'Pengumuman berhasil diperbarui!' };
         }
@@ -8674,7 +8689,8 @@
           const thumbLink = rawThumb || (isGambar ? rawFile : '');
           return {
             id: String(r.ID_Pengumuman), waktu: String(r.Waktu_WITA).substring(0, 16), pembuat: esc(r.Pembuat), judul: esc(r.Judul), isi: esc(r.Isi_Pesan),
-            tipe: String(r.Tipe_File || ''), fileUrl: fileLink, thumbnailUrl: thumbLink, rawDriveUrl: rawFile
+            tipe: String(r.Tipe_File || ''), fileUrl: fileLink, thumbnailUrl: thumbLink, rawDriveUrl: rawFile,
+            videoUrl: String(r.Video_URL || r.videoUrl || '').trim()
           };
         }).reverse();
 
@@ -12645,6 +12661,64 @@ const appState = {
       await syncAppData(true);
     }
 
+    function parseBroadcastVideoUrl(rawUrl) {
+      const raw = String(rawUrl || '').trim();
+      if (!raw) return null;
+      let parsed = null;
+      try {
+        parsed = new URL(raw);
+      } catch (e) {
+        return null;
+      }
+      if (parsed.protocol !== 'https:' && parsed.protocol !== 'http:') return null;
+      const host = parsed.hostname.replace(/^www\./i, '').toLowerCase();
+      const pathParts = parsed.pathname.split('/').filter(Boolean);
+
+      // 1. YouTube (youtube.com/watch?v=, youtu.be/, /shorts/, /embed/, /live/)
+      let ytId = '';
+      if (host === 'youtu.be' && pathParts[0]) {
+        ytId = pathParts[0];
+      } else if (host === 'youtube.com' || host === 'm.youtube.com' || host === 'music.youtube.com') {
+        if (parsed.searchParams.get('v')) {
+          ytId = parsed.searchParams.get('v');
+        } else if (pathParts[0] && ['shorts', 'embed', 'live', 'v'].includes(pathParts[0]) && pathParts[1]) {
+          ytId = pathParts[1];
+        }
+      }
+      if (ytId && /^[a-zA-Z0-9_-]{6,20}$/.test(ytId)) {
+        return {
+          provider: 'youtube',
+          id: ytId,
+          embedUrl: 'https://www.youtube.com/embed/' + ytId + '?rel=0',
+          watchUrl: raw
+        };
+      }
+
+      // 2. TikTok (tiktok.com/@user/video/ID atau m.tiktok.com/v/ID)
+      if (host === 'tiktok.com' || host === 'm.tiktok.com') {
+        const vidIdx = pathParts.findIndex(p => p === 'video' || p === 'v');
+        const ttId = (vidIdx !== -1 && pathParts[vidIdx + 1]) ? pathParts[vidIdx + 1].replace(/\.html$/i, '') : '';
+        if (/^\d{8,25}$/.test(ttId)) {
+          return {
+            provider: 'tiktok',
+            id: ttId,
+            embedUrl: 'https://www.tiktok.com/embed/v2/' + ttId,
+            watchUrl: raw
+          };
+        }
+      }
+      if (host === 'vt.tiktok.com' || host === 'vm.tiktok.com') {
+        return {
+          provider: 'tiktok-short',
+          id: '',
+          embedUrl: '',
+          watchUrl: raw
+        };
+      }
+
+      return null;
+    }
+
     function renderAnnouncementFeed() {
       const container = document.getElementById('announcementFeed');
       if (!container) return;
@@ -12676,6 +12750,43 @@ const appState = {
         const isPdfOrDoc = a.fileUrl && !isImageAttachment;
         const hasDocAttachment = isPdfOrDoc || (a.fileUrl && a.fileUrl !== rawThumb);
         const docOpenUrl = a.rawDriveUrl || getDocOpenUrl(a.fileUrl);
+        const videoInfo = parseBroadcastVideoUrl(a.videoUrl);
+        const safeVideoWatchUrl = videoInfo ? esc(videoInfo.watchUrl) : '';
+
+        let videoHtml = '';
+        if (videoInfo && videoInfo.provider === 'youtube') {
+          videoHtml = `
+            <div class="pt-1 space-y-1.5">
+              <div class="relative w-full aspect-video bg-slate-900 rounded-2xl overflow-hidden border border-slate-200/80 shadow-xs">
+                <iframe src="${videoInfo.embedUrl}" class="w-full h-full" title="Video YouTube ${esc(a.judul)}" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" allowfullscreen loading="lazy"></iframe>
+              </div>
+              <a href="${safeVideoWatchUrl}" target="_blank" rel="noopener" class="inline-flex items-center gap-1.5 text-[10px] font-bold text-rose-600 hover:text-rose-700 hover:underline">
+                <i class="fa-brands fa-youtube"></i> Tonton di YouTube
+              </a>
+            </div>
+          `;
+        } else if (videoInfo && videoInfo.provider === 'tiktok') {
+          videoHtml = `
+            <div class="pt-1 space-y-1.5">
+              <div class="w-full max-w-[340px] mx-auto h-[520px] bg-slate-950 rounded-2xl overflow-hidden border border-slate-200/80 shadow-xs">
+                <iframe src="${videoInfo.embedUrl}" class="w-full h-full" title="Video TikTok ${esc(a.judul)}" allow="encrypted-media; fullscreen" allowfullscreen loading="lazy"></iframe>
+              </div>
+              <div class="text-center">
+                <a href="${safeVideoWatchUrl}" target="_blank" rel="noopener" class="inline-flex items-center gap-1.5 text-[10px] font-bold text-slate-700 hover:text-slate-900 hover:underline">
+                  <i class="fa-brands fa-tiktok"></i> Buka di TikTok
+                </a>
+              </div>
+            </div>
+          `;
+        } else if (videoInfo && videoInfo.provider === 'tiktok-short') {
+          videoHtml = `
+            <div class="pt-1">
+              <a href="${safeVideoWatchUrl}" target="_blank" rel="noopener" class="inline-flex items-center gap-2 px-3 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-[11px] font-bold transition shadow-2xs">
+                <i class="fa-brands fa-tiktok"></i> Putar Video TikTok <i class="fa-solid fa-arrow-up-right-from-square text-[9px] opacity-80"></i>
+              </a>
+            </div>
+          `;
+        }
 
         card.innerHTML = `
           <!-- Header: Pembuat, Waktu, Tombol Hapus -->
@@ -12713,6 +12824,9 @@ const appState = {
               </div>
             </div>
           ` : ''}
+
+          <!-- PEMUTAR VIDEO YOUTUBE / TIKTOK -->
+          ${videoHtml}
 
           <!-- LAMPIRAN FILE DOKUMEN (TAMPIL DI BAWAH POTO) -->
           ${hasDocAttachment ? `
@@ -13843,6 +13957,8 @@ const appState = {
       if (annContent) annContent.value = '';
       const annFile = document.getElementById('annFile');
       if (annFile) annFile.value = '';
+      const annVideoUrl = document.getElementById('annVideoUrl');
+      if (annVideoUrl) annVideoUrl.value = '';
       const annCurrentDoc = document.getElementById('annCurrentDocText');
       if (annCurrentDoc) {
         annCurrentDoc.textContent = '';
@@ -13887,6 +14003,8 @@ const appState = {
       if (annContent) annContent.value = item.isi || '';
       const annFile = document.getElementById('annFile');
       if (annFile) annFile.value = '';
+      const annVideoUrl = document.getElementById('annVideoUrl');
+      if (annVideoUrl) annVideoUrl.value = item.videoUrl || '';
 
       // Reset state upload baru
       annUploadState.base64Thumbnail = '';
@@ -13936,6 +14054,8 @@ const appState = {
       if (modal) modal.style.display = 'none';
       const editIdInp = document.getElementById('annEditId');
       if (editIdInp) editIdInp.value = '';
+      const annVideoUrl = document.getElementById('annVideoUrl');
+      if (annVideoUrl) annVideoUrl.value = '';
       annUploadState.thumbnailRemoved = false;
       annUploadState.existingThumbnailUrl = '';
       annUploadState.existingFileUrl = '';
@@ -15552,8 +15672,13 @@ const appState = {
       const isEdit = !!editId;
       const judul = (elById('annTitle') ? elById('annTitle').value : '').trim();
       const isi = (elById('annContent') ? elById('annContent').value : '').trim();
+      const videoUrl = (elById('annVideoUrl') ? elById('annVideoUrl').value : '').trim();
       if (!judul || !isi) {
         showToast('Judul dan isi pengumuman wajib diisi!', 'error');
+        return;
+      }
+      if (videoUrl && !parseBroadcastVideoUrl(videoUrl)) {
+        showToast('Link video tidak dikenali! Gunakan tautan YouTube atau TikTok yang valid.', 'error');
         return;
       }
 
@@ -15566,7 +15691,8 @@ const appState = {
             idPengumuman: editId,
             id: editId,
             judul: judul,
-            isi: isi
+            isi: isi,
+            videoUrl: videoUrl
           };
 
           // Foto thumbnail
@@ -15602,6 +15728,7 @@ const appState = {
           if (targetIdx !== -1) {
             appState.pengumuman[targetIdx].judul = judul;
             appState.pengumuman[targetIdx].isi = isi;
+            appState.pengumuman[targetIdx].videoUrl = videoUrl;
             if (payload.base64Thumbnail) {
               appState.pengumuman[targetIdx].thumbnailUrl = payload.base64Thumbnail;
             } else if (payload.removeThumbnail) {
@@ -15623,7 +15750,8 @@ const appState = {
                 isi: appState.pengumuman[targetIdx].isi,
                 thumbnailUrl: appState.pengumuman[targetIdx].thumbnailUrl,
                 fileUrl: appState.pengumuman[targetIdx].fileUrl,
-                tipe: appState.pengumuman[targetIdx].tipe
+                tipe: appState.pengumuman[targetIdx].tipe,
+                videoUrl: appState.pengumuman[targetIdx].videoUrl || ''
               };
               localStorage.setItem('absenBossEditedAnnouncements', JSON.stringify(editedMap));
             } catch (errLocal) {}
@@ -15635,6 +15763,7 @@ const appState = {
               if (cIdx !== -1) {
                 localAnn[cIdx].judul = judul;
                 localAnn[cIdx].isi = isi;
+                localAnn[cIdx].videoUrl = videoUrl;
                 if (payload.base64Thumbnail) localAnn[cIdx].thumbnailUrl = payload.base64Thumbnail;
                 else if (payload.removeThumbnail) localAnn[cIdx].thumbnailUrl = '';
                 if (payload.base64File) {
@@ -15663,7 +15792,7 @@ const appState = {
           }
         } else {
           // --- MODE BUAT PENGUMUMAN BARU ---
-          const payload = { judul: judul, isi: isi, tipe: 'Teks' };
+          const payload = { judul: judul, isi: isi, tipe: 'Teks', videoUrl: videoUrl };
 
           // Thumbnail foto edaran
           if (annUploadState.base64Thumbnail) {
@@ -15719,7 +15848,8 @@ const appState = {
             isi: isi,
             tipe: payload.tipe || 'Teks',
             fileUrl: payload.base64File || '',
-            thumbnailUrl: payload.base64Thumbnail || (payload.tipe === 'Gambar' ? payload.base64File : '')
+            thumbnailUrl: payload.base64Thumbnail || (payload.tipe === 'Gambar' ? payload.base64File : ''),
+            videoUrl: videoUrl
           };
 
           appState.pengumuman.unshift(newAnn);
