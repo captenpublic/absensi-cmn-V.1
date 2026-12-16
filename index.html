@@ -1387,7 +1387,7 @@
             </div>
           </div>
 
-          <!-- 5 KARTU RINGKASAN MONITORING (LIVING NEO-BENTO STATS) -->
+          <!-- 6 KARTU RINGKASAN MONITORING (LIVING NEO-BENTO STATS) -->
           <div>
             <div class="flex items-center justify-between mb-4 px-1">
               <h3 class="text-sm font-black text-slate-800 tracking-tight">Ringkasan Status Kehadiran Hari Ini</h3>
@@ -1396,7 +1396,15 @@
                 <i class="fa-solid fa-arrow-right text-[10px]"></i>
               </button>
             </div>
-            <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-3.5 sm:gap-4">
+            <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3.5 sm:gap-4">
+              <div class="neo-card rounded-3xl p-4 sm:p-5 flex flex-col items-center text-center cursor-pointer group hover:border-sky-400" onclick="navigateMenu('karyawan')" title="Klik untuk kelola Data Karyawan">
+                <div class="w-12 h-12 rounded-2xl bg-gradient-to-tr from-sky-500 to-indigo-500 text-white flex items-center justify-center text-xl mb-3 shadow-md shadow-sky-500/25 transition-transform duration-200 group-hover:scale-105">
+                  <i class="fa-solid fa-users" aria-hidden="true"></i>
+                </div>
+                <span class="text-[11px] font-extrabold text-slate-500 uppercase tracking-wider">Total Karyawan</span>
+                <span class="text-xl sm:text-2xl font-black text-slate-800 mt-1 tabular-nums" id="statTotalKaryawanCount">0 <span class="text-xs font-bold text-slate-500 font-normal">Orang</span></span>
+              </div>
+
               <div class="neo-card rounded-3xl p-4 sm:p-5 flex flex-col items-center text-center cursor-pointer group hover:border-emerald-400" onclick="filterDashboardTable('HADIR')" title="Klik untuk filter yang sudah absen">
                 <div class="w-12 h-12 rounded-2xl bg-gradient-to-tr from-emerald-500 to-teal-400 text-white flex items-center justify-center text-xl mb-3 shadow-md shadow-emerald-500/25 transition-transform duration-200 group-hover:scale-105">
                   <i class="fa-solid fa-user-check" aria-hidden="true"></i>
@@ -1429,7 +1437,7 @@
                 <span class="text-xl sm:text-2xl font-black text-slate-800 mt-1 tabular-nums" id="statCutiCount">0 <span class="text-xs font-bold text-slate-500 font-normal">Karyawan</span></span>
               </div>
 
-              <div class="neo-card rounded-3xl p-4 sm:p-5 flex flex-col items-center text-center cursor-pointer group hover:border-indigo-400 col-span-2 sm:col-span-1" onclick="navigateMenu('sites')" title="Klik untuk atur Site &amp; Radius GPS">
+              <div class="neo-card rounded-3xl p-4 sm:p-5 flex flex-col items-center text-center cursor-pointer group hover:border-indigo-400" onclick="navigateMenu('sites')" title="Klik untuk atur Site &amp; Radius GPS">
                 <div class="w-12 h-12 rounded-2xl bg-gradient-to-tr from-indigo-500 to-purple-500 text-white flex items-center justify-center text-xl mb-3 shadow-md shadow-indigo-500/25 transition-transform duration-200 group-hover:scale-105">
                   <i class="fa-solid fa-map-location-dot" aria-hidden="true"></i>
                 </div>
@@ -11723,6 +11731,8 @@ const appState = {
       const belum = Math.max(0, totalKaryawan - hadir);
       const cuti = appState.izinCuti.filter(i => i.status === 'Disetujui' && i.tglMulai <= todayIso() && todayIso() <= i.tglSelesai).length;
 
+      const elTotalKaryawan = document.getElementById('statTotalKaryawanCount');
+      if (elTotalKaryawan) elTotalKaryawan.innerHTML = `${totalKaryawan} <span class="text-xs font-normal text-slate-400">Orang</span>`;
       const elHadir = document.getElementById('statHadirCount');
       if (elHadir) elHadir.innerHTML = `${hadir} <span class="text-xs font-normal text-slate-400">Karyawan</span>`;
       const elTelat = document.getElementById('statTelatCount');
